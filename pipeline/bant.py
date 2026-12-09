@@ -10,7 +10,7 @@ import borsapy as bp
 OUT = Path(__file__).resolve().parent.parent / "site" / "data" / "bant.json"
 
 FX = [("USD", "Dolar", "₺"), ("EUR", "Euro", "₺"), ("GBP", "Sterlin", "₺"),
-      ("gram-altin", "Gram Altın", "₺"), ("ons-altin", "Ons Altın", "$"),
+      ("gram-altin", "Gram Altın", "₺"),
       ("gram-gumus", "Gümüş (gr)", "₺"), ("BRENT", "Brent", "$")]
 
 

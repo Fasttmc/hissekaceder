@@ -13,6 +13,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 import borsapy as bp
+import pandas as pd
 from borsapy._providers.isyatirim_screener import get_screener_provider
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -43,23 +44,28 @@ def _val(row: dict, cid: str):
 
 
 def screener_all() -> dict[str, dict]:
+    """Her kriter ayrı sorgulanır: tek sorguda bir kriteri eksik olan hisse listeden düşüyordu."""
     prov = get_screener_provider()
-    crit = [[cid, str(lo), str(hi), "False"] for cid, (lo, hi) in WIDE.items()]
-    rows = prov.screen(criterias=crit)
-    if rows:
-        log("tarama örnek satır anahtarları:", list(rows[0].keys()))
-    out = {}
-    for r in rows:
-        sym = (r.get("symbol") or "").strip().upper()
-        if not sym:
+    out: dict[str, dict] = {}
+    for name, cid in [("fiyat", "7")] + [(n, c) for n, c in CRIT.items() if c != "7"]:
+        lo, hi = WIDE[cid]
+        try:
+            rows = prov.screen(criterias=[[cid, str(lo), str(hi), "True"]])
+        except Exception as e:
+            log("kriter alınamadı", name, e)
             continue
-        d = {"kod": sym, "ad": r.get("name", "")}
-        for name, cid in CRIT.items():
+        for r in rows:
+            sym = (r.get("symbol") or "").strip().upper()
+            if not sym or (name != "fiyat" and sym not in out):
+                continue
+            d = out.setdefault(sym, {"kod": sym, "ad": r.get("name", ""), **{k: None for k in CRIT}})
             d[name] = _val(r, cid)
-        out[sym] = d
+        log(f"kriter {name}: {len(rows)} satır")
     # sektör bilgisi: her sektör için ayrı tarama
     try:
-        for sec in prov.get_sectors():
+        secs = prov.get_sectors()
+        log("sektör örneği:", secs[:2])
+        for sec in secs:
             sname = sec.get("name") or sec.get("label") or sec.get("value")
             sval = sec.get("value") or sec.get("id") or sname
             if not sname:
@@ -143,11 +149,16 @@ def history(sym: str, usd):
     out["dusus"] = round((1 - last / out["zirve"]) * 100, 1) if out["zirve"] else None
     if usd is not None:
         try:
-            u = usd.reindex(close.index, method="nearest")
-            cu = (close / u).dropna()
+            c2 = close.copy()
+            c2.index = pd.to_datetime(c2.index).tz_localize(None).normalize()
+            u = usd.copy()
+            u.index = pd.to_datetime(u.index).tz_localize(None).normalize()
+            u = u[~u.index.duplicated()].sort_index()
+            u = u.reindex(c2.index, method="nearest")
+            cu = (c2 / u).dropna()
             out["dusus_usd"] = round((1 - float(cu.iloc[-1]) / float(cu.max())) * 100, 1)
-        except Exception:
-            pass
+        except Exception as e:
+            log("dolar bazlı düşüş hesaplanamadı", sym, e)
     return out
 
 
