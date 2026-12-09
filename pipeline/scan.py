@@ -1,0 +1,256 @@
+"""Günlük tam tarama: tüm BIST hisseleri -> site/data/*.json
+Çalıştırma: python pipeline/scan.py [--limit N] [--fin-yenile]
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import sys
+import time
+import traceback
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
+
+import borsapy as bp
+from borsapy._providers.isyatirim_screener import get_screener_provider
+
+sys.path.insert(0, str(Path(__file__).parent))
+from score import _num, balance_metrics, bedelsiz_potansiyel, opportunity, per_share  # noqa: E402
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "site" / "data"
+CACHE = ROOT / "pipeline" / "cache" / "fin"
+FIN_MAX_AGE_DAYS = 7
+
+# İş Yatırım tarama kriter kodları
+CRIT = {"fiyat": "7", "pd_mn": "8", "pd_usd_mn": "9", "halka_aciklik": "11", "fk": "28",
+        "pddd": "30", "roe": "422", "net_marj": "119", "pddd_tarihsel": "127", "yil_getiri": "20"}
+WIDE = {"7": (0, 10_000_000), "8": (0, 100_000_000), "9": (0, 10_000_000), "11": (0, 100),
+        "28": (-100_000, 100_000), "30": (-10_000, 100_000), "422": (-10_000, 10_000),
+        "119": (-10_000, 10_000), "127": (-10_000, 100_000), "20": (-1_000, 100_000)}
+
+
+def log(*a):
+    print(dt.datetime.now().strftime("%H:%M:%S"), *a, flush=True)
+
+
+def _val(row: dict, cid: str):
+    for k, v in row.items():
+        if k == f"criteria_{cid}" or k.endswith(f"_{cid}") or k == cid:
+            return _num(v)
+    return None
+
+
+def screener_all() -> dict[str, dict]:
+    prov = get_screener_provider()
+    crit = [[cid, str(lo), str(hi), "False"] for cid, (lo, hi) in WIDE.items()]
+    rows = prov.screen(criterias=crit)
+    if rows:
+        log("tarama örnek satır anahtarları:", list(rows[0].keys()))
+    out = {}
+    for r in rows:
+        sym = (r.get("symbol") or "").strip().upper()
+        if not sym:
+            continue
+        d = {"kod": sym, "ad": r.get("name", "")}
+        for name, cid in CRIT.items():
+            d[name] = _val(r, cid)
+        out[sym] = d
+    # sektör bilgisi: her sektör için ayrı tarama
+    try:
+        for sec in prov.get_sectors():
+            sname = sec.get("name") or sec.get("label") or sec.get("value")
+            sval = sec.get("value") or sec.get("id") or sname
+            if not sname:
+                continue
+            try:
+                for r in prov.screen(criterias=[["7", "0", "10000000", "False"]], sector=str(sval)):
+                    sym = (r.get("symbol") or "").upper()
+                    if sym in out:
+                        out[sym]["sektor"] = sname
+            except Exception:
+                pass
+    except Exception as e:
+        log("sektör alınamadı:", e)
+    return out
+
+
+def yip_list() -> set[str]:
+    f = ROOT / "pipeline" / "yip.txt"
+    s = set()
+    if f.exists():
+        s |= {l.strip().upper() for l in f.read_text(encoding="utf-8").splitlines() if l.strip() and not l.startswith("#")}
+    try:  # endeks listesinde Yakın İzleme varsa otomatik al
+        prov = get_screener_provider()
+        for ix in prov.get_indices():
+            nm = str(ix.get("name") or ix.get("label") or "")
+            if "İZLEME" in nm.upper() or "IZLEME" in nm.upper():
+                for r in prov.screen(criterias=[["7", "0", "10000000", "False"]], index=str(ix.get("value") or nm)):
+                    s.add((r.get("symbol") or "").upper())
+    except Exception:
+        pass
+    return s
+
+
+def financials(sym: str, refresh: bool) -> dict | None:
+    CACHE.mkdir(parents=True, exist_ok=True)
+    f = CACHE / f"{sym}.json"
+    if f.exists() and not refresh:
+        c = json.loads(f.read_text(encoding="utf-8"))
+        age = (dt.date.today() - dt.date.fromisoformat(c["tarih"])).days
+        if age < FIN_MAX_AGE_DAYS:
+            return c
+    t = bp.Ticker(sym)
+    banka = False
+    try:
+        df = t.get_balance_sheet(quarterly=True)
+    except Exception:
+        df = t.get_balance_sheet(quarterly=True, financial_group="UFRS")
+        banka = True
+    # en güncel dolu dönem sütunu
+    col = None
+    for c in df.columns:
+        if df[c].notna().sum() > 5:
+            col = c
+            break
+    if col is None:
+        return None
+    rows = [(str(i), _num(v)) for i, v in df[col].items()]
+    bm = balance_metrics(rows) if not banka else {"equity": None}
+    res = {"tarih": dt.date.today().isoformat(), "donem": str(col), "banka": banka, "bilanco": bm}
+    f.write_text(json.dumps(res, ensure_ascii=False), encoding="utf-8")
+    return res
+
+
+def usd_series():
+    try:
+        h = bp.FX("USD").history(period="5y", interval="1wk")
+        return h["Close"]
+    except Exception as e:
+        log("USD geçmişi alınamadı:", e)
+        return None
+
+
+def history(sym: str, usd):
+    h = bp.Ticker(sym).history(period="5y", interval="1wk")
+    if h is None or h.empty:
+        return None
+    close = h["Close"].dropna()
+    out = {"seri": [[d.strftime("%Y-%m-%d"), round(float(v), 4)] for d, v in close.items()]}
+    last = float(close.iloc[-1])
+    out["zirve"] = float(close.max())
+    out["dusus"] = round((1 - last / out["zirve"]) * 100, 1) if out["zirve"] else None
+    if usd is not None:
+        try:
+            u = usd.reindex(close.index, method="nearest")
+            cu = (close / u).dropna()
+            out["dusus_usd"] = round((1 - float(cu.iloc[-1]) / float(cu.max())) * 100, 1)
+        except Exception:
+            pass
+    return out
+
+
+def process(sym: str, base: dict, usd, refresh: bool, yip: set[str]) -> dict:
+    s = dict(base)
+    s["yip"] = sym in yip
+    try:
+        fin = financials(sym, refresh)
+    except Exception as e:
+        fin = None
+        s["hata_bilanco"] = str(e)[:120]
+    if fin:
+        s["banka"] = fin.get("banka", False)
+        s["donem"] = fin.get("donem")
+        s["bilanco"] = fin["bilanco"]
+    try:
+        hi = history(sym, usd)
+    except Exception as e:
+        hi = None
+        s["hata_fiyat"] = str(e)[:120]
+    seri = None
+    if hi:
+        seri = hi.pop("seri")
+        s.update(hi)
+    price = s.get("fiyat")
+    shares = (s["pd_mn"] * 1e6 / price) if (s.get("pd_mn") and price) else None
+    s["hisse_sayisi"] = shares
+    bm = s.get("bilanco") or {}
+    s["hisse_basi"] = per_share(bm, shares)
+    eq, fd = bm.get("equity"), bm.get("fin_debt")
+    s["borc_ozkaynak"] = round(bm["total_liab"] / eq, 2) if (bm.get("total_liab") is not None and eq and eq > 0) else None
+    s["net_borc"] = (fd or 0) - ((bm.get("cash") or 0) + (bm.get("fin_inv") or 0)) if bm.get("cash") is not None else None
+    s["bedelsiz_kat"] = bedelsiz_potansiyel(bm)
+    s.update(opportunity(s))
+    return {"ozet": s, "seri": seri}
+
+
+def compact(s: dict) -> dict:
+    keys = ["kod", "ad", "sektor", "fiyat", "pd_mn", "pddd", "fk", "roe", "dusus", "dusus_usd",
+            "borc_ozkaynak", "bedelsiz_kat", "yip", "banka", "puan", "not", "etiketler", "riskler"]
+    o = {k: s.get(k) for k in keys}
+    hb = s.get("hisse_basi") or {}
+    o["defter"] = hb.get("defter")
+    o["ncav"] = hb.get("ncav")
+    o["net_nakit"] = hb.get("net_nakit")
+    for k, v in list(o.items()):
+        if isinstance(v, float):
+            o[k] = round(v, 2)
+    return o
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--fin-yenile", action="store_true")
+    ap.add_argument("--isci", type=int, default=4)
+    a = ap.parse_args()
+    t0 = time.time()
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "h").mkdir(exist_ok=True)
+
+    base = screener_all()
+    log(f"taramada {len(base)} hisse")
+    if not base:
+        raise SystemExit("Tarama boş döndü - kaynak erişilemiyor olabilir")
+    syms = sorted(base)[: a.limit] if a.limit else sorted(base)
+    yip = yip_list()
+    usd = usd_series()
+    refresh = a.fin_yenile or dt.date.today().weekday() == 6  # pazar: bilançoları tazele
+
+    results, errors = [], 0
+    with ThreadPoolExecutor(max_workers=a.isci) as ex:
+        futs = {ex.submit(process, s, base[s], usd, refresh, yip): s for s in syms}
+        for i, f in enumerate(as_completed(futs), 1):
+            sym = futs[f]
+            try:
+                r = f.result()
+            except Exception:
+                errors += 1
+                log("HATA", sym, traceback.format_exc(limit=1))
+                continue
+            o = r["ozet"]
+            results.append(compact(o))
+            detail = {k: v for k, v in o.items()}
+            detail["seri"] = r["seri"]
+            (OUT / "h" / f"{sym}.json").write_text(json.dumps(detail, ensure_ascii=False, default=str), encoding="utf-8")
+            if i % 50 == 0:
+                log(f"{i}/{len(syms)}")
+
+    if not a.limit:  # artık listede olmayan (ve örnek) hisse dosyalarını temizle
+        keep = {r["kod"] for r in results}
+        for f in (OUT / "h").glob("*.json"):
+            if f.stem not in keep:
+                f.unlink()
+    results.sort(key=lambda x: x.get("puan") or 0, reverse=True)
+    (OUT / "hisseler.json").write_text(json.dumps(results, ensure_ascii=False, default=str), encoding="utf-8")
+    meta = {"guncelleme": dt.datetime.now(dt.timezone(dt.timedelta(hours=3))).strftime("%d.%m.%Y %H:%M"),
+            "hisse": len(results), "hata": errors, "sure_sn": round(time.time() - t0)}
+    (OUT / "meta.json").write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
+    log("bitti", meta)
+    if len(results) < max(10, len(syms) * 0.5):
+        raise SystemExit("Çok fazla hata - çıktı şüpheli")
+
+
+if __name__ == "__main__":
+    main()
