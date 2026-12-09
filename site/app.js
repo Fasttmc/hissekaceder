@@ -11,6 +11,43 @@ const store = {
 };
 let HISSE = [], META = {}, filtre = {q: "", tip: "hepsi", yip: false}, goster = 60;
 const VARSAYILAN_TAKIP = ["KONTR", "KAYSE", "TUCLK"];
+// --- Üyelik (Supabase): giriş yapan üyenin portföyü ve takip listesi bulutta, misafirinki bu cihazda ---
+const SB_URL = "https://sjmsripcryjljqghkzkb.supabase.co", SB_KEY = "sb_publishable_d0pE7RkHBnyKkwcp7IjcAw_xh3vOo6s";
+const SB = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY, {auth: {flowType: "pkce", detectSessionInUrl: true, persistSession: true}}) : null;
+let UYE = null, TAKIP = null;
+const veri = {
+  async takip() {
+    if (TAKIP) return TAKIP;
+    if (UYE) { const {data} = await SB.from("takip").select("kod"); TAKIP = (data || []).map(x => x.kod); }
+    else TAKIP = store.get("takip", VARSAYILAN_TAKIP);
+    return TAKIP;
+  },
+  async takipDegis(kod) {
+    const t = await veri.takip(), var_ = t.includes(kod);
+    if (UYE) { var_ ? await SB.from("takip").delete().eq("kod", kod) : await SB.from("takip").insert({kod}); }
+    TAKIP = var_ ? t.filter(k => k !== kod) : [...t, kod];
+    if (!UYE) store.set("takip", TAKIP);
+  },
+  async portfoy() {
+    if (!UYE) return store.get("portfoy", []).map((x, i) => ({...x, id: i}));
+    const {data, error} = await SB.from("portfoy").select("id,kod,tarih,lot,fiyat").order("created_at");
+    if (error) throw error; return data || [];
+  },
+  async ekle(x) {
+    if (UYE) { const {error} = await SB.from("portfoy").insert(x); if (error) throw error; return; }
+    const p = store.get("portfoy", []); p.push(x); store.set("portfoy", p);
+  },
+  async sil(id) {
+    if (UYE) { await SB.from("portfoy").delete().eq("id", id); return; }
+    const p = store.get("portfoy", []); p.splice(id, 1); store.set("portfoy", p);
+  },
+  async tasi() { // misafirken girilenleri üyeliğe aktar
+    const p = store.get("portfoy", []);
+    if (p.length) { const {error} = await SB.from("portfoy").insert(p.map(({kod, tarih, lot, fiyat}) => ({kod, tarih, lot, fiyat}))); if (!error) store.set("portfoy", []); }
+    const t = store.get("takip", null);
+    if (t && t.length) { await SB.from("takip").upsert(t.map(kod => ({kod})), {onConflict: "user_id,kod", ignoreDuplicates: true}); }
+  }
+};
 
 async function getJSON(u) { const r = await fetch(u + "?t=" + Date.now()); if (!r.ok) throw new Error(u); return r.json(); }
 
@@ -38,7 +75,7 @@ function liste() {
   if (filtre.tip === "nakit") l = l.filter(h => h.net_nakit > 0);
   if (filtre.tip === "dusen") l = l.filter(h => (h.dusus ?? 0) >= 70);
   if (filtre.tip === "bedelsiz") l = l.filter(h => (h.bedelsiz_kat ?? 0) >= 10).sort((a, b) => b.bedelsiz_kat - a.bedelsiz_kat);
-  if (filtre.tip === "takip") { const t = store.get("takip", VARSAYILAN_TAKIP); l = l.filter(h => t.includes(h.kod)); }
+  if (filtre.tip === "takip") { const t = TAKIP || store.get("takip", VARSAYILAN_TAKIP); l = l.filter(h => t.includes(h.kod)); }
   const chips = [["hepsi","En yüksek puan"],["ucuz","PD/DD < 1"],["nakit","Net nakitli"],["dusen","Zirveden %70+ düşmüş"],["bedelsiz","Bedelsiz potansiyeli"],["takip","Takip listem"]]
     .map(([k, a]) => `<button class="chip ${filtre.tip === k ? "on" : ""}" data-tip="${k}">${a}</button>`).join("");
   $("#app").innerHTML = `
@@ -84,7 +121,7 @@ async function detay(kod) {
   const mx = Math.max(...degerler.map(x => Math.abs(x[1])), 0.0001);
   const bars = degerler.map(([a, v, c]) => `<div class="bar"><div class="bar-l"><span>${a}</span><b style="color:var(--yazi)">${tl(v)}</b></div><div class="bar-d"><i style="width:${Math.max(2, Math.abs(v) / mx * 100)}%;background:${v < 0 ? "#ef4444" : c}"></i></div></div>`).join("");
   const iskonto = hb.defter && fiyat ? (1 - fiyat / hb.defter) * 100 : null;
-  const takip = store.get("takip", VARSAYILAN_TAKIP), takipte = takip.includes(kod);
+  const takipte = (await veri.takip()).includes(kod);
   $("#app").innerHTML = `
     <p><a href="#/" class="alt-baslik">← Tüm hisseler</a></p>
     <h1>${esc(kod)} kaç eder?</h1><p class="alt-baslik">${esc(h.ad)} ${h.sektor ? "· " + esc(h.sektor) : ""} ${h.yip ? '<span class="rozet">Yakın İzleme Pazarı</span>' : ""}</p>
@@ -109,22 +146,23 @@ async function detay(kod) {
       <div class="kart"><small>Bilanço dönemi</small><b style="font-size:15px">${esc(h.donem || "—")}</b></div>
     </div>
     <p class="alt-baslik">Fiyatlar bölünme/bedelsize göre düzeltilmiştir. Bu sayfa yatırım tavsiyesi değildir.</p>`;
-  $("#takip").onclick = () => { const t = store.get("takip", VARSAYILAN_TAKIP); const i = t.indexOf(kod); i >= 0 ? t.splice(i, 1) : t.push(kod); store.set("takip", t); detay(kod); };
+  $("#takip").onclick = async () => { $("#takip").disabled = true; await veri.takipDegis(kod); detay(kod); };
 }
 
-function portfoy(onKod) {
-  const p = store.get("portfoy", []);
+async function portfoy(onKod) {
+  let p;
+  try { p = await veri.portfoy(); } catch (e) { $("#app").innerHTML = `<div class="yukl">Portföy alınamadı: ${esc(e.message)}</div>`; return; }
   const fiyat = k => (HISSE.find(h => h.kod === k) || {}).fiyat;
   let topMal = 0, topDeg = 0;
-  const satirlar = p.map((x, i) => {
+  const satirlar = p.map(x => {
     const f = fiyat(x.kod), mal = x.lot * x.fiyat, deg = f != null ? x.lot * f : null;
     topMal += mal; if (deg != null) topDeg += deg; else topDeg += mal;
     const kz = deg != null ? deg - mal : null, kzp = kz != null ? kz / mal * 100 : null, cl = kz == null ? "" : kz >= 0 ? "yuk" : "dus";
-    return `<tr><td><a href="#/hisse/${esc(x.kod)}"><b>${esc(x.kod)}</b></a><br><small class="alt-baslik">${esc(x.tarih)}</small></td><td>${nf(x.lot, 0)}</td><td>${tl(x.fiyat)}</td><td>${tl(f)}</td><td class="${cl}">${tl(kz)}<br><small>${kzp == null ? "" : "%" + nf(kzp, 1)}</small></td><td><button class="chip" data-sil="${i}">Sil</button></td></tr>`;
+    return `<tr><td><a href="#/hisse/${esc(x.kod)}"><b>${esc(x.kod)}</b></a><br><small class="alt-baslik">${esc(x.tarih)}</small></td><td>${nf(x.lot, 0)}</td><td>${tl(x.fiyat)}</td><td>${tl(f)}</td><td class="${cl}">${tl(kz)}<br><small>${kzp == null ? "" : "%" + nf(kzp, 1)}</small></td><td><button class="chip" data-sil="${esc(x.id)}">Sil</button></td></tr>`;
   }).join("");
   const kz = topDeg - topMal, cl = kz >= 0 ? "yuk" : "dus";
   $("#app").innerHTML = `
-    <h1>Portföyüm</h1><p class="alt-baslik">Aldığın hisseleri gir, kâr/zararını her gün otomatik görelim. (Şimdilik sadece bu cihazda saklanır; üyelik gelince her cihazdan erişilecek.)</p>
+    <h1>Portföyüm</h1><p class="alt-baslik">Aldığın hisseleri gir, kâr/zararını her gün otomatik görelim. ${UYE ? "Portföyün hesabına kayıtlı, her cihazdan görebilirsin." : 'Şu an sadece bu cihazda saklanıyor. <a href="#/giris" style="color:var(--sari)">Ücretsiz üye ol</a>, her cihazdan eriş.'}</p>
     <div class="kartlar"><div class="kart"><small>Toplam yatırılan</small><b>${tl(topMal, 0)}</b></div><div class="kart"><small>Bugünkü değer</small><b>${tl(topDeg, 0)}</b></div>
       <div class="kart"><small>Kâr / Zarar</small><b class="${cl}">${tl(kz, 0)}</b><small class="${cl}">${topMal ? "%" + nf(kz / topMal * 100, 1) : ""}</small></div></div>
     <div class="kart"><b>Alım ekle</b><form class="form" id="ekle" style="margin-top:10px">
@@ -136,10 +174,11 @@ function portfoy(onKod) {
     ${p.length ? `<div class="kart" style="margin-top:12px;overflow-x:auto"><table><tr><th>Hisse</th><th>Lot</th><th>Alış</th><th>Güncel</th><th>Kâr/Zarar</th><th></th></tr>${satirlar}</table></div>` : '<p class="alt-baslik" style="margin-top:14px">Henüz alım eklemedin.</p>'}`;
   $("#ekle").onsubmit = e => {
     e.preventDefault(); const f = new FormData(e.target);
-    p.push({kod: String(f.get("kod")).trim().toLocaleUpperCase("tr-TR"), tarih: f.get("tarih"), lot: +f.get("lot"), fiyat: +f.get("fiyat")});
-    store.set("portfoy", p); portfoy();
+    const b = e.target.querySelector("button"); b.disabled = true;
+    veri.ekle({kod: String(f.get("kod")).trim().toLocaleUpperCase("tr-TR"), tarih: f.get("tarih"), lot: +f.get("lot"), fiyat: +f.get("fiyat")})
+      .then(() => portfoy()).catch(err => { b.disabled = false; alert("Kaydedilemedi: " + err.message); });
   };
-  document.querySelectorAll("[data-sil]").forEach(b => b.onclick = () => { p.splice(+b.dataset.sil, 1); store.set("portfoy", p); portfoy(); });
+  document.querySelectorAll("[data-sil]").forEach(b => b.onclick = async () => { b.disabled = true; await veri.sil(+b.dataset.sil); portfoy(); });
 }
 
 function nasil() {
@@ -157,6 +196,32 @@ function nasil() {
   <h2>Önemli</h2><p>Ucuz görünen her hisse fırsat değildir; bazı şirketler haklı sebeplerle ucuzdur. Bilançolar 3 ayda bir açıklanır, arada şirketin durumu değişmiş olabilir. Bu site yatırım tavsiyesi vermez; bir tarama ve araştırma aracıdır.</p></div>`;
 }
 
+function giris() {
+  if (!SB) { $("#app").innerHTML = '<div class="yukl">Üyelik şu an kullanılamıyor.</div>'; return; }
+  if (UYE) {
+    $("#app").innerHTML = `<h1>Hesabım</h1><p class="alt-baslik">${esc(UYE.email)} ile giriş yaptın. Portföyün ve takip listen buluta kaydediliyor.</p>
+      <div class="arac"><a class="btn" href="#/portfoy">Portföyüme git</a><button class="btn ikincil" id="cikis">Çıkış yap</button></div>`;
+    $("#cikis").onclick = async () => { await SB.auth.signOut(); location.hash = "#/"; };
+    return;
+  }
+  $("#app").innerHTML = `<h1>Ücretsiz üye ol / giriş yap</h1>
+    <p class="alt-baslik">Şifre yok. E-posta adresini yaz, sana bir giriş bağlantısı gönderelim. Bağlantıya tıklayınca giriş yapmış olursun.</p>
+    <div class="kart"><form class="form" id="girisf"><div style="grid-column:1/-1"><label>E-posta</label><input name="eposta" type="email" required placeholder="ornek@gmail.com" autocomplete="email"></div>
+    <div><button class="btn" style="width:100%">Giriş bağlantısı gönder</button></div></form><p id="girism" class="alt-baslik" style="margin-top:10px"></p></div>
+    <p class="alt-baslik" style="margin-top:12px">Üye olunca portföyün ve takip listen her cihazda (telefon, bilgisayar) senkron olur.</p>`;
+  $("#girisf").onsubmit = async e => {
+    e.preventDefault(); const b = e.target.querySelector("button"); b.disabled = true;
+    const eposta = new FormData(e.target).get("eposta");
+    const {error} = await SB.auth.signInWithOtp({email: eposta, options: {emailRedirectTo: location.origin + "/#/portfoy"}});
+    $("#girism").textContent = error ? "Gönderilemedi: " + error.message : `${eposta} adresine giriş bağlantısı gönderdik. E-postanı (gerekirse spam klasörünü) kontrol et.`;
+    if (error) b.disabled = false;
+  };
+}
+
+function navGuncelle() {
+  const a = $("#nav-giris"); if (a) a.textContent = UYE ? "Hesabım" : "Giriş";
+}
+
 function yonlendir() {
   const h = location.hash.slice(1) || "/";
   const [yol, qs] = h.split("?");
@@ -167,6 +232,7 @@ function yonlendir() {
   if (parca[0] === "hisse" && parca[1]) return detay(decodeURIComponent(parca[1]).toUpperCase());
   if (parca[0] === "portfoy") return portfoy(new URLSearchParams(qs || "").get("kod"));
   if (parca[0] === "nasil") return nasil();
+  if (parca[0] === "giris") return giris();
   liste();
 }
 
@@ -177,6 +243,15 @@ async function basla() {
   catch { $("#app").innerHTML = '<div class="yukl">Veriler henüz hazır değil. İlk tarama tamamlanınca burada görünecek.</div>'; return; }
   if (META.ornek) $("#ornek").hidden = false;
   $("#guncel").textContent = "Son tarama: " + (META.guncelleme || "—");
+  if (SB) {
+    const {data} = await SB.auth.getSession(); UYE = data.session?.user || null;
+    if (UYE) { await veri.tasi(); }
+    SB.auth.onAuthStateChange((olay, oturum) => {
+      const yeni = oturum?.user || null;
+      if ((yeni?.id || null) !== (UYE?.id || null)) { UYE = yeni; TAKIP = null; navGuncelle(); if (UYE) veri.tasi().then(yonlendir); else yonlendir(); }
+    });
+  }
+  await veri.takip(); navGuncelle();
   window.onhashchange = yonlendir; yonlendir();
 }
 basla();
