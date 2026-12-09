@@ -166,16 +166,22 @@ async function portfoy(onKod) {
     <div class="kartlar"><div class="kart"><small>Toplam yatırılan</small><b>${tl(topMal, 0)}</b></div><div class="kart"><small>Bugünkü değer</small><b>${tl(topDeg, 0)}</b></div>
       <div class="kart"><small>Kâr / Zarar</small><b class="${cl}">${tl(kz, 0)}</b><small class="${cl}">${topMal ? "%" + nf(kz / topMal * 100, 1) : ""}</small></div></div>
     <div class="kart"><b>Alım ekle</b><form class="form" id="ekle" style="margin-top:10px">
-      <div><label>Hisse kodu</label><input name="kod" required value="${esc(onKod || "")}" placeholder="KONTR"></div>
+      <div><label>Hisse kodu veya şirket adı</label><input name="kod" required list="kodlar" autocomplete="off" value="${esc(onKod || "")}" placeholder="Yazmaya başla: KON…"><datalist id="kodlar">${HISSE.map(h => `<option value="${esc(h.kod)}">${esc(h.ad)}</option>`).join("")}</datalist></div>
       <div><label>Alış tarihi</label><input name="tarih" type="date" required value="${new Date().toISOString().slice(0, 10)}"></div>
       <div><label>Lot (adet)</label><input name="lot" type="number" min="1" step="1" required></div>
       <div><label>Alış fiyatı (₺)</label><input name="fiyat" type="number" min="0" step="0.01" required></div>
       <div><button class="btn" style="width:100%">Ekle</button></div></form></div>
     ${p.length ? `<div class="kart" style="margin-top:12px;overflow-x:auto"><table><tr><th>Hisse</th><th>Lot</th><th>Alış</th><th>Güncel</th><th>Kâr/Zarar</th><th></th></tr>${satirlar}</table></div>` : '<p class="alt-baslik" style="margin-top:14px">Henüz alım eklemedin.</p>'}`;
+  const kodInp = $("#ekle input[name=kod]"), fiyatInp = $("#ekle input[name=fiyat]");
+  kodInp.oninput = () => { const h = HISSE.find(x => x.kod === kodInp.value.trim().toLocaleUpperCase("tr-TR")); if (h && !fiyatInp.value) fiyatInp.value = h.fiyat; };
   $("#ekle").onsubmit = e => {
     e.preventDefault(); const f = new FormData(e.target);
+    let kod = String(f.get("kod")).trim().toLocaleUpperCase("tr-TR");
+    const bul = HISSE.find(h => h.kod === kod) || HISSE.find(h => (h.ad || "").toLocaleUpperCase("tr-TR").includes(kod));
+    if (!bul) { alert("Bu kodda bir hisse bulamadık. Listeden seç."); return; }
+    kod = bul.kod;
     const b = e.target.querySelector("button"); b.disabled = true;
-    veri.ekle({kod: String(f.get("kod")).trim().toLocaleUpperCase("tr-TR"), tarih: f.get("tarih"), lot: +f.get("lot"), fiyat: +f.get("fiyat")})
+    veri.ekle({kod, tarih: f.get("tarih"), lot: +f.get("lot"), fiyat: +f.get("fiyat")})
       .then(() => portfoy()).catch(err => { b.disabled = false; alert("Kaydedilemedi: " + err.message); });
   };
   document.querySelectorAll("[data-sil]").forEach(b => b.onclick = async () => { b.disabled = true; await veri.sil(+b.dataset.sil); portfoy(); });
