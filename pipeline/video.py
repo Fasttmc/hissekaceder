@@ -84,8 +84,8 @@ def muzik(yol, sure):
     sr = 44100
     t = np.arange(int(sr * sure)) / sr
     akor = [[220, 277.2, 329.6], [196, 246.9, 293.7], [174.6, 220, 261.6], [196, 246.9, 329.6]]
-    s = np.zeros_like(t)
-    for i, a in enumerate(akor * 10):
+    s = np.zeros_like(t)  # sessiz: müzik TikTok'ta eklenir
+    for i, a in enumerate([]):
         b, e = i * 2.0, i * 2.0 + 2.0
         m = (t >= b) & (t < e)
         if not m.any():
@@ -95,7 +95,7 @@ def muzik(yol, sure):
         s[m] += sum(np.sin(2 * math.pi * fr * tt) for fr in a) * env
         s[m] += 0.6 * np.sin(2 * math.pi * a[0] / 2 * tt) * np.exp(-tt * 3)  # bas vuruşu
     s *= np.minimum(1, (sure - t) / 1.5)
-    s = (s / np.abs(s).max() * 0.35 * 32767).astype(np.int16)
+    s = np.zeros(len(t), dtype=np.int16)
     with wave.open(yol, "w") as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes(s.tobytes())
 
