@@ -33,6 +33,11 @@ WIDE = {"7": (0, 10_000_000), "8": (0, 100_000_000), "9": (0, 10_000_000), "11":
         "119": (-10_000, 10_000), "127": (-10_000, 100_000), "20": (-1_000, 100_000)}
 
 
+def tr_title(t: str) -> str:
+    low = t.replace("I", "ı").replace("İ", "i").lower()
+    return " ".join(w[:1].replace("i", "İ").replace("ı", "I").upper() + w[1:] for w in low.split())
+
+
 def log(*a):
     print(dt.datetime.now().strftime("%H:%M:%S"), *a, flush=True)
 
@@ -126,11 +131,15 @@ def financials(sym: str, refresh: bool) -> dict | None:
     rows = [(str(i), _num(v)) for i, v in df[col].items()]
     bm = balance_metrics(rows) if not banka else {"equity": None}
     res = {"tarih": dt.date.today().isoformat(), "donem": str(col), "banka": banka, "bilanco": bm}
-    try:  # KAP: sektör ve pazar (Yıldız / Ana / Alt / Yakın İzleme)
-        k = get_kap_provider().get_company_details(sym) or {}
-        res["sektor"], res["pazar"] = k.get("sector") or None, k.get("market") or None
-    except Exception:
-        pass
+    for deneme in range(3):  # KAP: sektör ve pazar (Yıldız / Ana / Alt / Yakın İzleme)
+        try:
+            k = get_kap_provider().get_company_details(sym) or {}
+            if k.get("market") or k.get("sector"):
+                res["sektor"], res["pazar"] = k.get("sector") or None, k.get("market") or None
+                break
+        except Exception:
+            pass
+        time.sleep(2 + 3 * deneme)
     f.write_text(json.dumps(res, ensure_ascii=False), encoding="utf-8")
     return res
 
@@ -182,9 +191,9 @@ def process(sym: str, base: dict, usd, refresh: bool, yip: set[str]) -> dict:
         s["donem"] = fin.get("donem")
         s["bilanco"] = fin["bilanco"]
         if fin.get("sektor"):
-            s["sektor"] = fin["sektor"].title()
+            s["sektor"] = tr_title(fin["sektor"])
         if fin.get("pazar"):
-            s["pazar"] = fin["pazar"].title()
+            s["pazar"] = tr_title(fin["pazar"])
             if "IZLEME" in fin["pazar"].upper().replace("İ", "I"):
                 s["yip"] = True
     try:
