@@ -15,6 +15,7 @@ from pathlib import Path
 import borsapy as bp
 import pandas as pd
 from borsapy._providers.isyatirim_screener import get_screener_provider
+from borsapy._providers.kap import get_kap_provider
 
 sys.path.insert(0, str(Path(__file__).parent))
 from score import _num, balance_metrics, bedelsiz_potansiyel, opportunity, per_share  # noqa: E402
@@ -125,6 +126,11 @@ def financials(sym: str, refresh: bool) -> dict | None:
     rows = [(str(i), _num(v)) for i, v in df[col].items()]
     bm = balance_metrics(rows) if not banka else {"equity": None}
     res = {"tarih": dt.date.today().isoformat(), "donem": str(col), "banka": banka, "bilanco": bm}
+    try:  # KAP: sektör ve pazar (Yıldız / Ana / Alt / Yakın İzleme)
+        k = get_kap_provider().get_company_details(sym) or {}
+        res["sektor"], res["pazar"] = k.get("sector") or None, k.get("market") or None
+    except Exception:
+        pass
     f.write_text(json.dumps(res, ensure_ascii=False), encoding="utf-8")
     return res
 
@@ -165,6 +171,7 @@ def history(sym: str, usd):
 def process(sym: str, base: dict, usd, refresh: bool, yip: set[str]) -> dict:
     s = dict(base)
     s["yip"] = sym in yip
+    s.update(opportunity({}))  # yer tutucu
     try:
         fin = financials(sym, refresh)
     except Exception as e:
@@ -174,6 +181,12 @@ def process(sym: str, base: dict, usd, refresh: bool, yip: set[str]) -> dict:
         s["banka"] = fin.get("banka", False)
         s["donem"] = fin.get("donem")
         s["bilanco"] = fin["bilanco"]
+        if fin.get("sektor"):
+            s["sektor"] = fin["sektor"].title()
+        if fin.get("pazar"):
+            s["pazar"] = fin["pazar"].title()
+            if "IZLEME" in fin["pazar"].upper().replace("İ", "I"):
+                s["yip"] = True
     try:
         hi = history(sym, usd)
     except Exception as e:
@@ -197,7 +210,7 @@ def process(sym: str, base: dict, usd, refresh: bool, yip: set[str]) -> dict:
 
 
 def compact(s: dict) -> dict:
-    keys = ["kod", "ad", "sektor", "fiyat", "pd_mn", "pddd", "fk", "roe", "dusus", "dusus_usd",
+    keys = ["kod", "ad", "sektor", "pazar", "fiyat", "pd_mn", "pddd", "fk", "roe", "dusus", "dusus_usd",
             "borc_ozkaynak", "bedelsiz_kat", "yip", "banka", "puan", "not", "etiketler", "riskler"]
     o = {k: s.get(k) for k in keys}
     hb = s.get("hisse_basi") or {}
