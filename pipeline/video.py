@@ -137,10 +137,15 @@ def main():
         gecen += s
     p.stdin.close(); p.wait(); os.remove(wav)
     kodlar = " ".join(f"#{x['kod']}" for x in hs)
-    metin = (f"Bugün defter değerinin en altındaki 5 BIST hissesi ({tarih}) 📊\n"
+    alt = round((1 - hs[0]["pddd"]) * 100)
+    metin = (f"Bu hisse defterinin %{alt} altında işlem görüyor 😳 ({tarih})\n\n"
+             "Bugünün en ucuz 5 BIST hissesi:\n"
              + "\n".join(f"{i+1}. {x['kod']} – PD/DD {x['pddd']:.2f}" for i, x in enumerate(hs))
-             + "\nTam liste: hissekaceder.com\nYatırım tavsiyesi değildir.\n"
-             + f"#borsa #bist100 #borsaistanbul #hisse #yatırım {kodlar}")
+             + "\n\nSenin listende hangisi var? Yorumlara yaz 👇\n"
+             "618 hissenin tam listesi ücretsiz: hissekaceder.com (profildeki bağlantı)\n"
+             "Takip et, her akşam yeni liste 🔔\n\n"
+             "⚠️ Yatırım tavsiyesi değildir.\n\n"
+             f"#borsa #borsaistanbul #bist100 #hisse #hisseanalizi #yatırım #ucuzhisse #defterdeğeri #finans #keşfet {kodlar}")
     open(os.path.join(CIKTI, "gunun5.txt"), "w").write(metin)
     print(mp4, os.path.getsize(mp4))
 
