@@ -88,6 +88,7 @@ def opportunity(s: dict) -> dict:
     """Fırsat puanı 0-100 + karne notu + açıklama etiketleri.
     Değer (45) + Düşüş (15) + Sağlamlık (40). Negatif özkaynak veya YİP ağır ceza."""
     tags: list[str] = []
+    uyari: list[str] = []
     price = s.get("fiyat")
     pb = s.get("pddd")
     ps = s.get("hisse_basi") or {}
@@ -119,7 +120,7 @@ def opportunity(s: dict) -> dict:
     if de is not None:
         h += _lin(de, 3.0, 0.3, 0, 15)
         if de > 2:
-            tags.append("Borcu özkaynağına göre yüksek")
+            uyari.append("Borcu özkaynağına göre yüksek")
     elif s.get("banka"):
         h += 8
     pe = s.get("fk")
@@ -129,7 +130,7 @@ def opportunity(s: dict) -> dict:
     elif roe is not None and roe > 0:
         h += 8
     else:
-        tags.append("Son 12 ayda zarar ediyor")
+        uyari.append("Son 12 ayda zarar ediyor")
     nn = ps.get("net_nakit")
     if nn is not None and nn > 0:
         h += 8
@@ -141,7 +142,7 @@ def opportunity(s: dict) -> dict:
     health = min(h, 40)
 
     score = value + drop + health
-    risk = []
+    risk = list(uyari)
     if eq is not None and eq <= 0:
         score *= 0.2
         risk.append("Özkaynağı eksi (borcu varlığından fazla)")

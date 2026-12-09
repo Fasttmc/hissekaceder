@@ -29,3 +29,4 @@ def test_cheap_healthy_beats_broken():
     assert good["puan"] >= 90 and good["not"] == "A"
     assert bad["puan"] < 10 and bad["riskler"]
     assert not any("tarihsel" in t for t in bad["etiketler"])
+    assert "Son 12 ayda zarar ediyor" in bad["riskler"] and "Son 12 ayda zarar ediyor" not in bad["etiketler"]

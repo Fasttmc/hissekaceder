@@ -1,0 +1,132 @@
+"""Google için her hisseye ayrı statik sayfa + hisse dizini + sitemap.xml + robots.txt üretir.
+Girdi: site/data/hisseler.json  Çıktı: site/hisse/<KOD>/index.html, site/hisseler/index.html, site/sitemap.xml
+"""
+from __future__ import annotations
+
+import datetime as dt
+import html
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SITE = ROOT / "site"
+ALAN = "https://hissekaceder.com"
+PAHALI = 5
+
+
+def tl(v, d=2):
+    if v is None:
+        return "—"
+    s = f"{v:,.{d}f}".replace(",", "X").replace(".", ",").replace("X", ".")
+    return s + " ₺"
+
+
+def sayi(v, d=2):
+    if v is None:
+        return "—"
+    return f"{v:,.{d}f}".replace(",", "X").replace(".", ",").replace("X", ".")
+
+
+def e(s):
+    return html.escape(str(s or ""), quote=True)
+
+
+STIL = """:root{--bg:#0b1220;--k:#121b2e;--c:#233252;--y:#e8eef9;--s:#8ea0c0;--g:#22c55e;--r:#ef4444;--a:#f5b70a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--y);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+a{color:var(--a)}main{max-width:820px;margin:auto;padding:18px}header{max-width:820px;margin:auto;padding:14px 18px;display:flex;justify-content:space-between;align-items:center}
+header a{color:var(--y);text-decoration:none;font-weight:600}h1{font-size:28px;line-height:1.2;margin:8px 0}h2{font-size:19px;margin:26px 0 8px}
+.k{background:var(--k);border:1px solid var(--c);border-radius:14px;padding:16px;margin:12px 0}.s{color:var(--s)}
+table{width:100%;border-collapse:collapse}td{padding:8px 4px;border-bottom:1px solid var(--c)}td:last-child{text-align:right;font-weight:600}
+.btn{display:inline-block;background:var(--a);color:#111;padding:11px 18px;border-radius:10px;font-weight:700;text-decoration:none;margin:6px 6px 0 0}
+.not{display:inline-block;padding:4px 10px;border-radius:8px;font-weight:800}.A{background:#14532d;color:#86efac}.B{background:#1e3a2f;color:#a7f3d0}.C{background:#3f3a12;color:#fde68a}.D{background:#4a2a12;color:#fdba74}.F{background:#4c1616;color:#fca5a5}
+ul.t{list-style:none;padding-left:0}ul.t li{margin:4px 0}footer{max-width:820px;margin:auto;padding:20px 18px 40px;color:var(--s);font-size:13px;border-top:1px solid var(--c)}
+.liste a{display:inline-block;margin:3px 6px 3px 0;text-decoration:none}"""
+
+
+def ust(baslik, aciklama, yol, ek=""):
+    return f"""<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{e(baslik)}</title><meta name="description" content="{e(aciklama)}"><link rel="canonical" href="{ALAN}{yol}">
+<meta property="og:title" content="{e(baslik)}"><meta property="og:description" content="{e(aciklama)}"><meta property="og:url" content="{ALAN}{yol}"><meta property="og:type" content="article">
+<link rel="icon" href="/icon.svg" type="image/svg+xml"><meta name="theme-color" content="#0b1220"><style>{STIL}</style>{ek}</head><body>
+<header><a href="/">₺? Hisse Kaç Eder?</a><a href="/hisseler/" class="s">Tüm hisseler</a></header><main>"""
+
+
+ALT = """</main><footer><b>Yatırım tavsiyesi değildir.</b> Veriler şirketlerin kamuya açık finansal tablolarından otomatik hesaplanır ve hata içerebilir.
+<br>© FAST TMC LLC · Georgia, USA · <a href="/">hissekaceder.com</a></footer></body></html>"""
+
+
+def hisse_sayfasi(h: dict, tarih: str) -> str:
+    kod, ad = h["kod"], h.get("ad") or ""
+    f, df, nc, nn, pd = h.get("fiyat"), h.get("defter"), h.get("ncav"), h.get("net_nakit"), h.get("pddd")
+    if df and f:
+        isk = (1 - f / df) * 100
+        ozet = (f"{kod} hissesi {tl(f)} fiyatla, şirketin hisse başına {tl(df)} olan defter değerinin %{sayi(isk, 0)} altında işlem görüyor."
+                if isk > 0 else f"{kod} hissesi {tl(f)} fiyatla, hisse başına {tl(df)} olan defter değerinin %{sayi(-isk, 0)} üstünde fiyatlanıyor.")
+    else:
+        ozet = f"{kod} hissesinin güncel fiyatı {tl(f)}."
+    aciklama = f"{kod} kaç eder? {ozet} Fırsat puanı {h.get('puan', '—')}/100. Günlük güncellenen değer analizi."[:300]
+    baslik = f"{kod} kaç eder? {ad} hisse gerçek değeri ve analizi"
+    etik = "".join(f"<li>✓ {e(t)}</li>" for t in (h.get("etiketler") or []))
+    risk = "".join(f"<li>⚠ {e(t)}</li>" for t in (h.get("riskler") or []))
+    if pd is not None and pd >= PAHALI:
+        risk += f"<li>⚠ Aşırı pahalı: borsa bu şirkete varlıklarının {sayi(pd, 1)} katı değer biçiyor.</li>"
+    satirlar = [("Borsa fiyatı (1 hisse)", tl(f)), ("Defter değeri (hisse başına)", tl(df)),
+                ("Dönen varlık − tüm borçlar / NCAV (hisse başına)", tl(nc)), ("Net nakit (hisse başına)", tl(nn)),
+                ("PD/DD", sayi(pd)), ("F/K", sayi(h.get("fk")) if (h.get("fk") or 0) > 0 else "Zararda"),
+                ("Borç / Özkaynak", sayi(h.get("borc_ozkaynak"))), ("5 yıllık zirveden düşüş", f"%{sayi(h.get('dusus'), 1)}" if h.get("dusus") is not None else "—"),
+                ("Dolar bazında zirveden düşüş", f"%{sayi(h.get('dusus_usd'), 1)}" if h.get("dusus_usd") is not None else "—"),
+                ("Piyasa değeri", f"{sayi((h.get('pd_mn') or 0) / 1000, 1)} milyar ₺" if h.get("pd_mn") else "—")]
+    tablo = "".join(f"<tr><td>{a}</td><td>{b}</td></tr>" for a, b in satirlar)
+    ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": f"{kod} hissesi kaç eder?", "acceptedAnswer": {"@type": "Answer", "text": ozet}},
+        {"@type": "Question", "name": f"{kod} hissesinin PD/DD oranı kaç?", "acceptedAnswer": {"@type": "Answer",
+         "text": f"{kod} hissesinin PD/DD oranı {sayi(pd)}." if pd is not None else "Veri yok."}}]}
+    ek = f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>'
+    return ust(baslik, aciklama, f"/hisse/{kod}/", ek) + f"""
+<p class="s">{e(ad)}{(' · ' + e(h['sektor'])) if h.get('sektor') else ''}{(' · ' + e(h['pazar'])) if h.get('pazar') else ''}</p>
+<h1>{e(kod)} kaç eder?</h1>
+<div class="k"><p style="font-size:18px;margin:0 0 10px">{e(ozet)}</p>
+<p style="margin:0">Fırsat puanı: <b>{h.get('puan', '—')}/100</b> <span class="not {e(h.get('not') or 'F')}">{e(h.get('not') or '—')}</span></p>
+{f'<ul class="t">{etik}</ul>' if etik else ''}{f'<ul class="t" style="color:#fca5a5">{risk}</ul>' if risk else ''}</div>
+<h2>{e(kod)} değer tablosu</h2><div class="k"><table>{tablo}</table>
+<p class="s" style="margin:10px 0 0">Bütün değerler 1 hisse başına TL'dir. Son güncelleme: {e(tarih)}.</p></div>
+<a class="btn" href="/#/hisse/{e(kod)}">Grafik ve detaylı analiz</a><a class="btn" style="background:#17233b;color:#e8eef9" href="/#/portfoy?kod={e(kod)}">Portföyüme ekle</a>
+<h2>{e(kod)} için hesaplama nasıl yapıldı?</h2>
+<p class="s">Defter değeri, şirketin son açıkladığı bilançodaki özkaynağın hisse sayısına bölünmesiyle bulunur. NCAV, nakde kolay dönen varlıklardan
+(kasa, alacak, stok) bütün borçların düşülmesiyle; net nakit ise kasadaki nakit ve yatırımlardan banka borçlarının düşülmesiyle hesaplanır.
+Fırsat puanı; ucuzluk (45), zirveden düşüş (15) ve sağlamlık (40) bileşenlerinden oluşur. <a href="/#/nasil">Ayrıntılar</a></p>
+""" + ALT
+
+
+def main():
+    hisseler = json.loads((SITE / "data" / "hisseler.json").read_text(encoding="utf-8"))
+    meta = json.loads((SITE / "data" / "meta.json").read_text(encoding="utf-8"))
+    tarih = meta.get("guncelleme", "")
+    bugun = dt.date.today().isoformat()
+    for h in hisseler:
+        d = SITE / "hisse" / h["kod"]
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "index.html").write_text(hisse_sayfasi(h, tarih), encoding="utf-8")
+    # dizin
+    sirali = sorted(hisseler, key=lambda x: x["kod"])
+    harfler = {}
+    for h in sirali:
+        harfler.setdefault(h["kod"][0], []).append(h)
+    govde = "".join(f"<h2>{k}</h2><div class='liste'>" + "".join(f"<a href='/hisse/{e(h['kod'])}/'>{e(h['kod'])}</a>" for h in v) + "</div>"
+                    for k, v in harfler.items())
+    (SITE / "hisseler").mkdir(exist_ok=True)
+    (SITE / "hisseler" / "index.html").write_text(
+        ust("Borsa İstanbul tüm hisseler: hangi hisse kaç eder?", f"Borsa İstanbul'daki {len(hisseler)} hissenin gerçek değer analizi. Hisse koduna tıkla, kaç ettiğini gör.", "/hisseler/")
+        + f"<h1>Tüm hisseler ({len(hisseler)})</h1><p class='s'>Her hissenin fiyatını şirketin varlık değeriyle karşılaştırıyoruz. Son güncelleme: {e(tarih)}</p>" + govde + ALT,
+        encoding="utf-8")
+    # sitemap + robots
+    urls = [f"{ALAN}/", f"{ALAN}/hisseler/"] + [f"{ALAN}/hisse/{h['kod']}/" for h in sirali]
+    sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
+        f"<url><loc>{u}</loc><lastmod>{bugun}</lastmod><changefreq>daily</changefreq></url>\n" for u in urls) + "</urlset>\n"
+    (SITE / "sitemap.xml").write_text(sm, encoding="utf-8")
+    (SITE / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {ALAN}/sitemap.xml\n", encoding="utf-8")
+    print(len(hisseler), "hisse sayfası + dizin + sitemap yazıldı")
+
+
+if __name__ == "__main__":
+    main()
