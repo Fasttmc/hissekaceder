@@ -43,7 +43,7 @@ table{width:100%;border-collapse:collapse}td{padding:8px 4px;border-bottom:1px s
 ul.t{list-style:none;padding-left:0}ul.t li{margin:4px 0}footer{max-width:820px;margin:auto;padding:20px 18px 40px;color:var(--s);font-size:13px;border-top:1px solid var(--c)}
 .liste a{display:inline-block;margin:3px 6px 3px 0;text-decoration:none}
 .bant{position:sticky;top:0;z-index:20;background:#060b16;border-bottom:1px solid var(--c);overflow:hidden;white-space:nowrap;height:32px}
-.bant-ic{display:inline-flex;gap:26px;padding:6px 0;animation:kay 45s linear infinite;font-size:13px}@keyframes kay{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.bant-ic{display:inline-flex;gap:26px;padding:6px 0;animation:kay 45s linear infinite;font-size:13px}@media (prefers-reduced-motion:reduce){.bant-ic{animation:none}}@keyframes kay{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .bant b{color:var(--s);font-weight:500;margin-right:5px}.up{color:var(--g)}.dn{color:var(--r)}
 header{flex-wrap:wrap;gap:8px}.logo{display:flex;align-items:center;gap:9px;font-size:18px}.logo i{font-style:normal;display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#f5b70a,#e2830a);color:#111;font-weight:800;font-size:13px}
 .logo span b{color:var(--a)}nav{display:flex;gap:4px;overflow-x:auto}nav a{color:var(--s)!important;font-weight:500!important;font-size:14px;padding:6px 10px;border-radius:999px;white-space:nowrap}nav a.pr{color:var(--a)!important}
@@ -71,6 +71,7 @@ const h=d.veri.map(i=>`<span><b>${i.ad}</b>${f(i.son,i.son>1000?0:i.son>100?2:4)
 document.getElementById('bant-ic').innerHTML=h+h}).catch(()=>{})</script>"""
 
 ALT = BANT_JS + """</main><div class="yapis"><span>Borsanın en ucuz hisselerini gör</span><a href="/">Fırsat listesi →</a></div><footer><b>Yatırım tavsiyesi değildir.</b> Veriler şirketlerin kamuya açık finansal tablolarından otomatik hesaplanır ve hata içerebilir.
+<br><a href="/iletisim/">Hakkımızda ve iletişim</a> · <a href="/gizlilik/">Gizlilik ve KVKK</a> · <a href="/sartlar/">Kullanım şartları</a> · <a href="/iade/">İade ve iptal</a>
 <br>© FAST TMC LLC · Georgia, USA · <a href="/">hissekaceder.com</a></footer></body></html>"""
 
 
@@ -91,7 +92,7 @@ def hisse_sayfasi(h: dict, tarih: str, benzer: list) -> str:
         risk += f"<li>⚠ Aşırı pahalı: borsa bu şirkete varlıklarının {sayi(pd, 1)} katı değer biçiyor.</li>"
     satirlar = [("Borsa fiyatı (1 hisse)", tl(f)), ("Defter değeri (hisse başına)", tl(df)),
                 ("Dönen varlık − tüm borçlar / NCAV (hisse başına)", tl(nc)), ("Net nakit (hisse başına)", tl(nn)),
-                ("PD/DD", sayi(pd)), ("F/K", sayi(h.get("fk")) if (h.get("fk") or 0) > 0 else "Zararda"),
+                ("PD/DD", "Eksi özkaynak" if (pd is not None and pd <= 0) else sayi(pd)), ("F/K", sayi(h.get("fk")) if (h.get("fk") or 0) > 0 else "Zararda"),
                 ("Borç / Özkaynak", sayi(h.get("borc_ozkaynak"))), ("5 yıllık zirveden düşüş", f"%{sayi(h.get('dusus'), 1)}" if h.get("dusus") is not None else "—"),
                 ("Dolar bazında zirveden düşüş", f"%{sayi(h.get('dusus_usd'), 1)}" if h.get("dusus_usd") is not None else "—"),
                 ("Piyasa değeri", f"{sayi((h.get('pd_mn') or 0) / 1000, 1)} milyar ₺" if h.get("pd_mn") else "—")]

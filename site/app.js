@@ -14,7 +14,7 @@ const VARSAYILAN_TAKIP = ["KONTR", "KAYSE", "TUCLK"];
 // --- Üyelik (Supabase): giriş yapan üyenin portföyü ve takip listesi bulutta, misafirinki bu cihazda ---
 const SB_URL = "https://sjmsripcryjljqghkzkb.supabase.co", SB_KEY = "sb_publishable_d0pE7RkHBnyKkwcp7IjcAw_xh3vOo6s";
 const SB = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY, {auth: {flowType: "pkce", detectSessionInUrl: true, persistSession: true}}) : null;
-let UYE = null, TAKIP = null;
+let UYE = null, TAKIP = null, KUR = null;
 const ODEME = {aylik: "https://buy.stripe.com/8x27sL2Wpd2SfZg7oLeAg05", yillik: "https://buy.stripe.com/eVq4gzbsV8MCeVceRdeAg03"};
 const PAHALI = 5; // PD/DD bu değerin üstündeyse "aşırı pahalı" uyarısı
 const UCRETSIZ_LISTE = 20, UCRETSIZ_PORTFOY = 5;
@@ -52,11 +52,12 @@ const veri = {
   }
 };
 
-async function getJSON(u) { const r = await fetch(u + "?t=" + Date.now()); if (!r.ok) throw new Error(u); return r.json(); }
+async function getJSON(u, v) { const r = await fetch(u + "?v=" + encodeURIComponent(v || Date.now())); if (!r.ok) throw new Error(u); return r.json(); }
 
 async function bant() {
   try {
     const d = await getJSON("data/bant.json");
+    KUR = (d.veri.find(x => x.kod === "USD") || {}).son || KUR;
     const h = d.veri.map(i => {
       const c = i.degisim == null ? "" : `<span class="${i.degisim >= 0 ? "yuk" : "dus"}">${i.degisim >= 0 ? "▲" : "▼"} %${nf(Math.abs(i.degisim), 2)}</span>`;
       const d2 = i.son > 1000 ? 0 : i.son > 100 ? 2 : 4;
@@ -85,7 +86,8 @@ function liste() {
   $("#app").innerHTML = `
     <h1>Bugün hangi hisse kaç eder?</h1>
     <p class="alt-baslik">${HISSE.length} hisse tarandı · fiyat, şirketin varlık değeriyle karşılaştırıldı · ${esc(META.guncelleme || "")}</p>
-    <div class="arac"><input id="ara" placeholder="Hisse kodu veya şirket ara (örn. THYAO)" value="${esc(filtre.q)}"></div>
+    <p class="alt-baslik" style="font-size:14px">Nasıl okunur: kutudaki sayı 0–100 <b>fırsat puanı</b>, harf karnesi (A en güçlü, F en zayıf). <b>PD/DD 1'in altı</b> = hisse, şirketin defter değerinin altında satılıyor. <a href="#/nasil" style="color:var(--sari)">Ayrıntılar ⓘ</a></p>
+    <div class="arac"><input id="ara" aria-label="Hisse ara" placeholder="Hisse kodu veya şirket ara (örn. THYAO)" value="${esc(filtre.q)}"></div>
     <div class="arac">${chips}<button class="chip ${filtre.yip ? "on" : ""}" data-yip>YİP hisselerini göster</button></div>
     <div class="liste">${l.slice(0, Math.min(goster, premiumMu(UYE_BILGI) ? 1e9 : UCRETSIZ_LISTE)).map(satir).join("") || '<p class="alt-baslik">Sonuç yok.</p>'}</div>
     ${!premiumMu(UYE_BILGI) && l.length > UCRETSIZ_LISTE ? kilitKart(`Kalan ${l.length - UCRETSIZ_LISTE} hisse Premium üyelere açık`) : l.length > goster ? `<button class="daha" id="daha">Daha fazla göster (${l.length - goster})</button>` : ""}`;
@@ -96,11 +98,11 @@ function liste() {
 }
 
 function satir(h) {
-  const kac = h.defter != null && h.fiyat ? `<span style="white-space:nowrap">Değeri <b style="display:inline;color:var(--yesil)">${tl(h.defter)}</b></span>` : "";
+  const kac = h.defter != null && h.fiyat ? `<span style="white-space:nowrap">Defter <b style="display:inline;color:var(--yazi)">${tl(h.defter)}</b></span>` : "";
   return `<a class="satir" href="#/hisse/${esc(h.kod)}">${puanKutu(h)}
-    <div class="s-ad"><b>${esc(h.kod)}</b>${h.yip ? '<span class="rozet">YİP</span>' : ""}${h.pddd >= PAHALI ? '<span class="rozet" style="background:#4a2a12;color:#fdba74">Pahalı</span>' : ""}<span>${esc(h.ad)}</span>
+    <div class="s-ad"><b>${esc(h.kod)}</b>${h.yip ? '<span class="rozet">YİP</span>' : ""}${h.banka ? '<span class="rozet" style="background:#1e3a5f;color:#93c5fd">Banka</span>' : ""}${h.pddd >= PAHALI ? '<span class="rozet" style="background:#4a2a12;color:#fdba74">Pahalı</span>' : ""}<span>${esc(h.ad)}</span>
       <div class="s-tag">${esc(h.pddd >= PAHALI ? `Defter değerinin ${nf(h.pddd, 1)} katı fiyatlanıyor` : (h.etiketler || [])[0] || (h.riskler || [])[0] || "")}</div></div>
-    <div class="s-sag"><b>${tl(h.fiyat)}</b>${kac}<br>PD/DD ${nf(h.pddd)}</div></a>`;
+    <div class="s-sag"><b>${tl(h.fiyat)}</b>${kac}<br>${h.pddd != null && h.pddd <= 0 ? '<span style="color:#fca5a5">Eksi özkaynak</span>' : "PD/DD " + nf(h.pddd)}</div></a>`;
 }
 
 function grafik(seri) {
@@ -116,7 +118,7 @@ function grafik(seri) {
 async function detay(kod) {
   $("#app").innerHTML = '<div class="yukl">Yükleniyor…</div>';
   let h;
-  try { h = await getJSON(`data/h/${encodeURIComponent(kod)}.json`); }
+  try { h = await getJSON(`data/h/${encodeURIComponent(kod)}.json`, META.guncelleme); }
   catch { const o = HISSE.find(x => x.kod === kod); if (!o) { $("#app").innerHTML = `<h1>${esc(kod)} bulunamadı</h1>`; return; } h = {...o, hisse_basi: {defter: o.defter, ncav: o.ncav, net_nakit: o.net_nakit}}; }
   document.title = `${kod} kaç eder? | Hisse Kaç Eder?`;
   const hb = h.hisse_basi || {}, fiyat = h.fiyat;
@@ -134,6 +136,7 @@ async function detay(kod) {
       <span class="alt-baslik">Değer ${h.deger ?? "–"}/45 · Düşüş ${h.dusus_p ?? "–"}/15 · Sağlamlık ${h.saglam ?? "–"}/40</span></div></div>
       ${iskonto != null ? `<p style="font-size:17px;margin:14px 0 4px">${iskonto > 0 ? `Hisse, şirketin defter değerinin <b style="color:var(--yesil)">%${nf(iskonto, 0)} altında</b> işlem görüyor.` : `Hisse, defter değerinin <b style="color:var(--sari)">%${nf(-iskonto, 0)} üstünde</b> fiyatlanıyor.`}</p>` : ""}
       <p class="alt-baslik" style="margin:6px 0 0">Aşağıdaki bütün rakamlar <b>1 hisse başına</b> TL'dir; fiyatla doğrudan karşılaştırabilirsin.</p>${bars}
+      ${h.banka ? '<p class="alt-baslik">ℹ Bankalarda NCAV ve net nakit anlamlı olmadığı için puan yalnızca PD/DD, kârlılık ve fiyat düşüşüne göre hesaplanır.</p>' : ""}
       ${(h.etiketler || []).length ? `<div class="etiket">${h.etiketler.map(t => `<span>✓ ${esc(t)}</span>`).join("")}</div>` : ""}
       ${h.pddd >= PAHALI ? `<div class="etiket risk"><span>⚠ Aşırı pahalı: borsa bu şirkete varlıklarının ${nf(h.pddd, 1)} katı değer biçiyor. Bu ancak çok hızlı büyüyen ya da çok kârlı şirketlerde haklı olabilir; düşüş riski yüksektir.</span></div>` : ""}
       ${(h.riskler || []).length ? `<div class="etiket risk">${h.riskler.map(t => `<span>⚠ ${esc(t)}</span>`).join("")}</div>` : ""}
@@ -142,12 +145,11 @@ async function detay(kod) {
     <h2>Son 5 yıl (haftalık kapanış)</h2>${grafik(h.seri) || '<p class="alt-baslik">Fiyat geçmişi yok.</p>'}
     <div class="kartlar">
       <div class="kart"><small>Piyasa değeri</small><b>${mn(h.pd_mn)}</b></div>
-      <div class="kart"><small>PD/DD</small><b>${nf(h.pddd)}</b></div>
+      <div class="kart"><small>PD/DD</small><b>${h.pddd != null && h.pddd <= 0 ? "Eksi özkaynak" : nf(h.pddd)}</b></div>
       <div class="kart"><small>F/K</small><b>${h.fk > 0 ? nf(h.fk) : "Zararda"}</b></div>
       <div class="kart"><small>Borç / Özkaynak</small><b>${nf(h.borc_ozkaynak)}</b></div>
       <div class="kart"><small>5 yıllık zirveden düşüş</small><b>${yuzde(h.dusus)}</b></div>
       <div class="kart"><small>Dolar bazında düşüş</small><b>${yuzde(h.dusus_usd)}</b></div>
-      <div class="kart"><small>Özkaynak / Sermaye (bedelsiz kat)</small><b>${nf(h.bedelsiz_kat, 1)}x</b></div>
       <div class="kart"><small>Bilanço dönemi</small><b style="font-size:15px">${esc(h.donem || "—")}</b></div>
     </div>
     <p class="alt-baslik">Fiyatlar bölünme/bedelsize göre düzeltilmiştir. Bu sayfa yatırım tavsiyesi değildir.</p>`;
@@ -241,7 +243,7 @@ function giris(sekme = "giris") {
       <div style="grid-column:1/-1"><label>E-posta</label><input name="eposta" type="email" required autocomplete="email"></div>
       <div style="grid-column:1/-1"><label>Telefon (isteğe bağlı)</label><input name="telefon" type="tel" autocomplete="tel"></div>
       <div style="grid-column:1/-1"><label>Şifre (en az 6 karakter)</label><input name="sifre" type="password" minlength="6" required autocomplete="new-password"></div>
-      <div style="grid-column:1/-1;font-size:13px;color:var(--soluk)"><label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" required style="width:auto;margin-top:3px"> Buradaki verilerin yatırım tavsiyesi olmadığını, bilgilendirme amaçlı olduğunu kabul ediyorum.</label></div>
+      <div style="grid-column:1/-1;font-size:13px;color:var(--soluk)"><label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" required style="width:auto;margin-top:3px"> <a href="/sartlar/" target="_blank" style="color:var(--sari)">Kullanım şartlarını</a> ve <a href="/gizlilik/" target="_blank" style="color:var(--sari)">KVKK aydınlatma metnini</a> okudum; verilerimin yurt dışındaki hizmet sağlayıcılarda saklanmasına onay veriyorum. Buradaki bilgilerin yatırım tavsiyesi olmadığını kabul ediyorum.</label></div>
       <div><button class="btn" style="width:100%">Ücretsiz kayıt ol</button></div></form>`,
     baglanti: `<p class="alt-baslik">Şifre hatırlamak istemiyorsan e-postana tek tıkla giriş bağlantısı gönderelim.</p>
       <form class="form" id="f"><div style="grid-column:1/-1"><label>E-posta</label><input name="eposta" type="email" required autocomplete="email"></div>
@@ -265,7 +267,7 @@ function giris(sekme = "giris") {
     if (sekme === "giris") ({error} = await SB.auth.signInWithPassword({email: f.get("eposta"), password: f.get("sifre")}));
     if (sekme === "kayit") {
       let data; ({data, error} = await SB.auth.signUp({email: f.get("eposta"), password: f.get("sifre"),
-        options: {emailRedirectTo: location.origin + "/#/portfoy", data: {ad: f.get("ad"), telefon: f.get("telefon") || null}}}));
+        options: {emailRedirectTo: location.origin + "/" + (store.get("sonra", null) || "#/portfoy"), data: {ad: f.get("ad"), telefon: f.get("telefon") || null}}}));
       if (!error && data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
         b.disabled = false; return msg("Bu e-posta ile zaten bir hesap var. 'Giriş yap' sekmesini ya da 'Şifremi unuttum'u kullan.", true);
       }
@@ -276,7 +278,8 @@ function giris(sekme = "giris") {
       if (!error) { msg("Giriş bağlantısı gönderildi. E-postanı (gerekirse spam klasörünü) kontrol et."); return; }
     }
     if (error) { b.disabled = false; return msg(TR(error.message), true); }
-    location.hash = "#/portfoy";
+    const sonra = store.get("sonra", null); store.set("sonra", null);
+    location.hash = sonra || "#/portfoy";
   };
 }
 
@@ -298,18 +301,23 @@ function kilitKart(baslik) {
 
 async function premium() {
   const b = UYE ? (UYE_BILGI || await uyeBilgi()) : null;
-  const link = tip => ODEME[tip] + (UYE ? `?client_reference_id=${encodeURIComponent(UYE.id)}&prefilled_email=${encodeURIComponent(UYE.email || "")}` : "");
-  const ozellik = ["Borsa İstanbul'daki <b>618 hissenin tamamı</b> ve fırsat puanları", "Bütün filtreler: PD/DD &lt; 1, net nakit, zirveden düşenler, bedelsiz potansiyeli",
-    "<b>Sınırsız</b> portföy ve kâr/zarar takibi (ücretsizde 5 hisse)", "Takip listen ve uyarılar her cihazda", "Yeni özellikler ilk sana"].map(x => `<li>${x}</li>`).join("");
+  if (!KUR) { try { const d = await getJSON("data/bant.json"); KUR = (d.veri.find(x => x.kod === "USD") || {}).son || null; } catch {} }
+  const tlx = usd => KUR ? `≈ ${nf(usd * KUR, 0)} ₺` : "";
+  const link = tip => ODEME[tip] + `?client_reference_id=${encodeURIComponent(UYE.id)}&prefilled_email=${encodeURIComponent(UYE.email || "")}`;
+  const dugme = (tip, yazi) => UYE ? `<a class="btn" href="${link(tip)}">${yazi}</a>` : `<a class="btn" href="#/giris" data-sonra="premium">${yazi}</a>`;
+  const satirlar = [["Fırsat listesi", "İlk 20 hisse", "618 hissenin tamamı"], ["Filtreler (PD/DD &lt; 1, net nakit, zirveden düşenler, bedelsiz, pahalılar)", "İlk 20 sonuç", "Sınırsız"],
+    ["Hisse detay sayfaları ve grafikler", "✓", "✓"], ["Portföy ve kâr/zarar takibi", "5 hisse", "Sınırsız"], ["Takip listesi (her cihazda)", "✓", "✓"], ["Yeni özellikler", "—", "İlk sen kullanırsın"]]
+    .map(([a, u, p]) => `<tr><td>${a}</td><td>${u}</td><td><b style="color:var(--sari)">${p}</b></td></tr>`).join("");
   $("#app").innerHTML = `<h1>Hisse Kaç Eder? Premium</h1>
-    ${premiumMu(b) ? `<div class="kac"><b>Premium üyesin 🎉</b><p class="alt-baslik">Üyeliğin ${tarihTR(b.premium_bitis)} tarihine kadar geçerli${b.abonelik_durum === "iptal" ? " (yenilenmeyecek)" : " ve otomatik yenilenir"}.</p></div>` : ""}
-    <div class="bilgi"><ul>${ozellik}</ul></div>
+    ${premiumMu(b) ? `<div class="kac"><b>Premium üyesin 🎉</b><p class="alt-baslik">Üyeliğin ${tarihTR(b.premium_bitis)} tarihine kadar geçerli${b.abonelik_durum === "iptal" ? " (yenilenmeyecek)" : " ve otomatik yenilenir"}. <a href="#/giris" style="color:var(--sari)">Aboneliği yönet</a></p></div>` : ""}
     <div class="kartlar">
-      <div class="kart" style="text-align:center"><small>Aylık</small><b style="font-size:28px">$10</b><small>her ay yenilenir, istediğin zaman iptal</small><br><br>${UYE ? `<a class="btn" href="${link("aylik")}">Aylık başla</a>` : ""}</div>
-      <div class="kart" style="text-align:center;border-color:var(--sari)"><small>Yıllık · 2 ay bedava</small><b style="font-size:28px">$99</b><small>yılda bir ödeme</small><br><br>${UYE ? `<a class="btn" href="${link("yillik")}">Yıllık başla</a>` : ""}</div>
+      <div class="kart" style="text-align:center"><small>Aylık</small><b style="font-size:30px">$10</b><small>${tlx(10)} / ay · istediğin zaman tek tıkla iptal</small><br><br>${dugme("aylik", "Aylık başla")}</div>
+      <div class="kart" style="text-align:center;border-color:var(--sari)"><small>Yıllık · 2 ay bedava</small><b style="font-size:30px">$99</b><small>${tlx(99)} / yıl · aylık ${tlx(99 / 12).replace("≈ ", "≈ ")}</small><br><br>${dugme("yillik", "Yıllık başla")}</div>
     </div>
-    ${UYE ? "" : `<div class="kart" style="text-align:center"><b>Önce ücretsiz hesap aç</b><p class="alt-baslik">Premium hesabına tanımlanabilmesi için önce kayıt ol ya da giriş yap.</p><a class="btn" href="#/giris">Kayıt ol / Giriş yap</a></div>`}
-    <p class="alt-baslik">Ödemeler Stripe ile güvenle alınır; kart bilgin bize gelmez. Ücret ABD doları üzerinden çekilir, bankan TL'ye çevirir. Yatırım tavsiyesi değildir.</p>`;
+    <div class="kart" style="overflow-x:auto"><table><tr><th style="text-align:left">Özellik</th><th>Ücretsiz</th><th>Premium</th></tr>${satirlar}</table></div>
+    ${UYE ? "" : `<p class="alt-baslik">Ödeme hesabına tanımlansın diye önce ücretsiz hesap açman gerekiyor; düğmeye basınca kayıt ekranı açılır, kayıttan sonra buraya dönersin.</p>`}
+    <p class="alt-baslik">Ödemeler Stripe ile alınır; kart bilgin bize gelmez. Tutar ABD doları üzerinden çekilir, TL karşılığı bankanın kuruna göre biraz değişebilir. İptal ettiğinde dönem sonuna kadar Premium devam eder. <a href="/iade/" style="color:var(--sari)">İade ve iptal koşulları</a>. Yatırım tavsiyesi değildir.</p>`;
+  document.querySelectorAll("[data-sonra]").forEach(a => a.onclick = () => store.set("sonra", "#/" + a.dataset.sonra));
 }
 
 function sifreYenile() {
@@ -383,7 +391,7 @@ function yonlendir() {
 async function basla() {
   $("#yil").textContent = new Date().getFullYear();
   bant(); setInterval(bant, 5 * 60 * 1000);
-  try { [HISSE, META] = await Promise.all([getJSON("data/hisseler.json"), getJSON("data/meta.json")]); }
+  try { META = await getJSON("data/meta.json"); HISSE = await getJSON("data/hisseler.json", META.guncelleme); }
   catch { $("#app").innerHTML = '<div class="yukl">Veriler henüz hazır değil. İlk tarama tamamlanınca burada görünecek.</div>'; return; }
   if (META.ornek) $("#ornek").hidden = false;
   $("#guncel").textContent = "Son tarama: " + (META.guncelleme || "—");

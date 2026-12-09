@@ -136,6 +136,8 @@ def opportunity(s: dict) -> dict:
         h += 8
         tags.append("Net nakit pozisyonunda (nakdi borcundan fazla)")
     hpb = s.get("pddd_tarihsel")
+    if pb is not None and pb > 0 and hpb and hpb > 0 and pb < hpb * 0.25:
+        uyari.append("PD/DD kendi geçmiş ortalamasının çok altında: bilançoda yeniden değerleme ya da veri hatası olabilir, KAP'tan kontrol edin")
     if pb is not None and pb > 0 and hpb and hpb > 0 and pb < hpb * 0.7:
         h += 5
         tags.append("Kendi tarihsel PD/DD ortalamasının belirgin altında")
@@ -148,6 +150,9 @@ def opportunity(s: dict) -> dict:
         risk.append("Özkaynağı eksi (borcu varlığından fazla)")
     if pb is not None and pb <= 0:
         score *= 0.3
+    zararda = not ((pe is not None and pe > 0) or (roe is not None and roe > 0))
+    if zararda:
+        score *= 0.8
     if s.get("yip"):
         score *= 0.5
         risk.append("Yakın İzleme Pazarı'nda (yüksek risk)")
