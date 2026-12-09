@@ -15,6 +15,8 @@ const VARSAYILAN_TAKIP = ["KONTR", "KAYSE", "TUCLK"];
 const SB_URL = "https://sjmsripcryjljqghkzkb.supabase.co", SB_KEY = "sb_publishable_d0pE7RkHBnyKkwcp7IjcAw_xh3vOo6s";
 const SB = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY, {auth: {flowType: "pkce", detectSessionInUrl: true, persistSession: true}}) : null;
 let UYE = null, TAKIP = null;
+const ODEME = {aylik: "https://buy.stripe.com/8x27sL2Wpd2SfZg7oLeAg05", yillik: "https://buy.stripe.com/eVq4gzbsV8MCeVceRdeAg03"};
+const UCRETSIZ_LISTE = 20, UCRETSIZ_PORTFOY = 5;
 const veri = {
   async takip() {
     if (TAKIP) return TAKIP;
@@ -83,8 +85,8 @@ function liste() {
     <p class="alt-baslik">${HISSE.length} hisse tarandı · fiyat, şirketin varlık değeriyle karşılaştırıldı · ${esc(META.guncelleme || "")}</p>
     <div class="arac"><input id="ara" placeholder="Hisse kodu veya şirket ara (örn. THYAO)" value="${esc(filtre.q)}"></div>
     <div class="arac">${chips}<button class="chip ${filtre.yip ? "on" : ""}" data-yip>YİP hisselerini göster</button></div>
-    <div class="liste">${l.slice(0, goster).map(satir).join("") || '<p class="alt-baslik">Sonuç yok.</p>'}</div>
-    ${l.length > goster ? `<button class="daha" id="daha">Daha fazla göster (${l.length - goster})</button>` : ""}`;
+    <div class="liste">${l.slice(0, Math.min(goster, premiumMu(UYE_BILGI) ? 1e9 : UCRETSIZ_LISTE)).map(satir).join("") || '<p class="alt-baslik">Sonuç yok.</p>'}</div>
+    ${!premiumMu(UYE_BILGI) && l.length > UCRETSIZ_LISTE ? kilitKart(`Kalan ${l.length - UCRETSIZ_LISTE} hisse Premium üyelere açık`) : l.length > goster ? `<button class="daha" id="daha">Daha fazla göster (${l.length - goster})</button>` : ""}`;
   $("#ara").oninput = e => { filtre.q = e.target.value; goster = 60; liste(); const i = $("#ara"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); };
   document.querySelectorAll("[data-tip]").forEach(b => b.onclick = () => { filtre.tip = b.dataset.tip; goster = 60; liste(); });
   $("[data-yip]").onclick = () => { filtre.yip = !filtre.yip; liste(); };
@@ -176,6 +178,7 @@ async function portfoy(onKod) {
   kodInp.oninput = () => { const h = HISSE.find(x => x.kod === kodInp.value.trim().toLocaleUpperCase("tr-TR")); if (h && !fiyatInp.value) fiyatInp.value = h.fiyat; };
   $("#ekle").onsubmit = e => {
     e.preventDefault(); const f = new FormData(e.target);
+    if (!premiumMu(UYE_BILGI) && p.length >= UCRETSIZ_PORTFOY) { location.hash = "#/premium"; return; }
     let kod = String(f.get("kod")).trim().toLocaleUpperCase("tr-TR");
     const bul = HISSE.find(h => h.kod === kod) || HISSE.find(h => (h.ad || "").toLocaleUpperCase("tr-TR").includes(kod));
     if (!bul) { alert("Bu kodda bir hisse bulamadık. Listeden seç."); return; }
@@ -205,7 +208,7 @@ function nasil() {
 let UYE_BILGI = null;
 async function uyeBilgi() {
   if (!UYE) { UYE_BILGI = null; return null; }
-  const {data} = await SB.from("uyeler").select("ad,eposta,premium_bitis,yonetici,created_at").eq("user_id", UYE.id).maybeSingle();
+  const {data} = await SB.from("uyeler").select("ad,eposta,premium_bitis,yonetici,created_at,abonelik_durum").eq("user_id", UYE.id).maybeSingle();
   UYE_BILGI = data || {}; return UYE_BILGI;
 }
 const premiumMu = b => b && b.premium_bitis && new Date(b.premium_bitis) > new Date();
@@ -271,6 +274,27 @@ async function hesabim() {
   $("#cikis").onclick = async () => { await SB.auth.signOut(); location.hash = "#/"; };
 }
 
+function kilitKart(baslik) {
+  return `<div class="kac" style="text-align:center;margin-top:12px"><div style="font-size:28px">🔒</div><b style="font-size:17px">${esc(baslik)}</b>
+    <p class="alt-baslik">618 hissenin tamamı, bütün filtreler, sınırsız portföy ve uyarılar. Aylık $10.</p><a class="btn" href="#/premium">Premium'a geç</a></div>`;
+}
+
+async function premium() {
+  const b = UYE ? (UYE_BILGI || await uyeBilgi()) : null;
+  const link = tip => ODEME[tip] + (UYE ? `?client_reference_id=${encodeURIComponent(UYE.id)}&prefilled_email=${encodeURIComponent(UYE.email || "")}` : "");
+  const ozellik = ["Borsa İstanbul'daki <b>618 hissenin tamamı</b> ve fırsat puanları", "Bütün filtreler: PD/DD &lt; 1, net nakit, zirveden düşenler, bedelsiz potansiyeli",
+    "<b>Sınırsız</b> portföy ve kâr/zarar takibi (ücretsizde 5 hisse)", "Takip listen ve uyarılar her cihazda", "Yeni özellikler ilk sana"].map(x => `<li>${x}</li>`).join("");
+  $("#app").innerHTML = `<h1>Hisse Kaç Eder? Premium</h1>
+    ${premiumMu(b) ? `<div class="kac"><b>Premium üyesin 🎉</b><p class="alt-baslik">Üyeliğin ${tarihTR(b.premium_bitis)} tarihine kadar geçerli${b.abonelik_durum === "iptal" ? " (yenilenmeyecek)" : " ve otomatik yenilenir"}.</p></div>` : ""}
+    <div class="bilgi"><ul>${ozellik}</ul></div>
+    <div class="kartlar">
+      <div class="kart" style="text-align:center"><small>Aylık</small><b style="font-size:28px">$10</b><small>her ay yenilenir, istediğin zaman iptal</small><br><br>${UYE ? `<a class="btn" href="${link("aylik")}">Aylık başla</a>` : ""}</div>
+      <div class="kart" style="text-align:center;border-color:var(--sari)"><small>Yıllık · 2 ay bedava</small><b style="font-size:28px">$99</b><small>yılda bir ödeme</small><br><br>${UYE ? `<a class="btn" href="${link("yillik")}">Yıllık başla</a>` : ""}</div>
+    </div>
+    ${UYE ? "" : `<div class="kart" style="text-align:center"><b>Önce ücretsiz hesap aç</b><p class="alt-baslik">Premium hesabına tanımlanabilmesi için önce kayıt ol ya da giriş yap.</p><a class="btn" href="#/giris">Kayıt ol / Giriş yap</a></div>`}
+    <p class="alt-baslik">Ödemeler Stripe ile güvenle alınır; kart bilgin bize gelmez. Ücret ABD doları üzerinden çekilir, bankan TL'ye çevirir. Yatırım tavsiyesi değildir.</p>`;
+}
+
 function sifreYenile() {
   if (!UYE) { $("#app").innerHTML = '<div class="yukl">Bağlantının süresi dolmuş olabilir. Tekrar "Şifremi unuttum" de.</div>'; return; }
   $("#app").innerHTML = `<h1>Yeni şifre belirle</h1><div class="kart"><form class="form" id="f"><div style="grid-column:1/-1"><label>Yeni şifre</label><input name="sifre" type="password" minlength="6" required autocomplete="new-password"></div>
@@ -334,6 +358,7 @@ function yonlendir() {
   if (parca[0] === "giris") return giris();
   if (parca[0] === "sifre") return sifreYenile();
   if (parca[0] === "yonetim") return yonetim();
+  if (parca[0] === "premium") return premium();
   liste();
 }
 
@@ -355,6 +380,11 @@ async function basla() {
         setTimeout(async () => { if (UYE) { await veri.tasi(); await uyeBilgi(); SB.rpc("son_giris_kaydet"); } navGuncelle(); yonlendir(); }, 0);
       }
     });
+  }
+  if (new URLSearchParams(location.search).get("odeme") === "tamam") {
+    history.replaceState(null, "", location.pathname + "#/premium");
+    setTimeout(async () => { if (UYE) { await uyeBilgi(); navGuncelle(); yonlendir(); } }, 4000);
+    alert("Ödemen alındı, teşekkürler! Premium üyeliğin birkaç saniye içinde açılacak.");
   }
   await veri.takip(); navGuncelle();
   window.onhashchange = yonlendir; yonlendir();
