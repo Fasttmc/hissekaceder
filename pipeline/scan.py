@@ -50,7 +50,7 @@ def screener_all() -> dict[str, dict]:
     for name, cid in [("fiyat", "7")] + [(n, c) for n, c in CRIT.items() if c != "7"]:
         lo, hi = WIDE[cid]
         try:
-            rows = prov.screen(criterias=[[cid, str(lo), str(hi), "True"]])
+            rows = prov.screen(criterias=[[cid, str(lo), str(hi), "False"]])
         except Exception as e:
             log("kriter alınamadı", name, e)
             continue
