@@ -1,0 +1,4 @@
+<!doctype html><meta charset="utf-8"><title>aktar</title><script>
+const f=new URLSearchParams(location.search).get('f')||'video/gunun5.mp4';
+fetch(f+'?t='+Date.now()).then(r=>r.blob()).then(b=>{window.opener&&window.opener.postMessage({hke:b,ad:f.split('/').pop()},'*');document.title='tamam';setTimeout(()=>window.close(),500)});
+</script>
