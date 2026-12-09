@@ -120,8 +120,8 @@ async function detay(kod) {
   catch { const o = HISSE.find(x => x.kod === kod); if (!o) { $("#app").innerHTML = `<h1>${esc(kod)} bulunamadı</h1>`; return; } h = {...o, hisse_basi: {defter: o.defter, ncav: o.ncav, net_nakit: o.net_nakit}}; }
   document.title = `${kod} kaç eder? | Hisse Kaç Eder?`;
   const hb = h.hisse_basi || {}, fiyat = h.fiyat;
-  const degerler = [["Borsadaki fiyatı", fiyat, "#3b82f6"], ["Defter değeri (özkaynak / hisse)", hb.defter, "#f5b70a"],
-    ["Dönen varlık − tüm borçlar (NCAV)", hb.ncav, "#22c55e"], ["Net nakit (nakit − finansal borç)", hb.net_nakit, "#a855f7"]].filter(x => x[1] != null);
+  const degerler = [["Borsadaki fiyatı (1 hisse)", fiyat, "#3b82f6"], ["Defter değeri — hisse başına (özkaynak)", hb.defter, "#f5b70a"],
+    ["Dönen varlık − tüm borçlar — hisse başına (NCAV)", hb.ncav, "#22c55e"], ["Net nakit — hisse başına (nakit − finansal borç)", hb.net_nakit, "#a855f7"]].filter(x => x[1] != null);
   const mx = Math.max(...degerler.map(x => Math.abs(x[1])), 0.0001);
   const bars = degerler.map(([a, v, c]) => `<div class="bar"><div class="bar-l"><span>${a}</span><b style="color:var(--yazi)">${tl(v)}</b></div><div class="bar-d"><i style="width:${Math.max(2, Math.abs(v) / mx * 100)}%;background:${v < 0 ? "#ef4444" : c}"></i></div></div>`).join("");
   const iskonto = hb.defter && fiyat ? (1 - fiyat / hb.defter) * 100 : null;
@@ -133,7 +133,7 @@ async function detay(kod) {
       <div style="display:flex;gap:14px;align-items:center">${puanKutu(h)}<div><b style="font-size:17px">Fırsat puanı ${h.puan ?? "–"}/100</b><br>
       <span class="alt-baslik">Değer ${h.deger ?? "–"}/45 · Düşüş ${h.dusus_p ?? "–"}/15 · Sağlamlık ${h.saglam ?? "–"}/40</span></div></div>
       ${iskonto != null ? `<p style="font-size:17px;margin:14px 0 4px">${iskonto > 0 ? `Hisse, şirketin defter değerinin <b style="color:var(--yesil)">%${nf(iskonto, 0)} altında</b> işlem görüyor.` : `Hisse, defter değerinin <b style="color:var(--sari)">%${nf(-iskonto, 0)} üstünde</b> fiyatlanıyor.`}</p>` : ""}
-      ${bars}
+      <p class="alt-baslik" style="margin:6px 0 0">Aşağıdaki bütün rakamlar <b>1 hisse başına</b> TL'dir; fiyatla doğrudan karşılaştırabilirsin.</p>${bars}
       ${(h.etiketler || []).length ? `<div class="etiket">${h.etiketler.map(t => `<span>✓ ${esc(t)}</span>`).join("")}</div>` : ""}
       ${h.pddd >= PAHALI ? `<div class="etiket risk"><span>⚠ Aşırı pahalı: borsa bu şirkete varlıklarının ${nf(h.pddd, 1)} katı değer biçiyor. Bu ancak çok hızlı büyüyen ya da çok kârlı şirketlerde haklı olabilir; düşüş riski yüksektir.</span></div>` : ""}
       ${(h.riskler || []).length ? `<div class="etiket risk">${h.riskler.map(t => `<span>⚠ ${esc(t)}</span>`).join("")}</div>` : ""}
