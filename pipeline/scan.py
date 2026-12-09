@@ -106,7 +106,7 @@ def financials(sym: str, refresh: bool) -> dict | None:
     if f.exists() and not refresh:
         c = json.loads(f.read_text(encoding="utf-8"))
         age = (dt.date.today() - dt.date.fromisoformat(c["tarih"])).days
-        if age < FIN_MAX_AGE_DAYS:
+        if age < FIN_MAX_AGE_DAYS and "pazar" in c:
             return c
     t = bp.Ticker(sym)
     banka = False
