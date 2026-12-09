@@ -252,6 +252,9 @@ function giris(sekme = "giris") {
     if (sekme === "kayit") {
       let data; ({data, error} = await SB.auth.signUp({email: f.get("eposta"), password: f.get("sifre"),
         options: {emailRedirectTo: location.origin + "/#/portfoy", data: {ad: f.get("ad"), telefon: f.get("telefon") || null}}}));
+      if (!error && data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+        b.disabled = false; return msg("Bu e-posta ile zaten bir hesap var. 'Giriş yap' sekmesini ya da 'Şifremi unuttum'u kullan.", true);
+      }
       if (!error && !data.session) { msg(`Kaydın alındı! ${f.get("eposta")} adresine onay bağlantısı gönderdik. Bağlantıya tıklayınca hesabın açılır.`); return; }
     }
     if (sekme === "baglanti") {
