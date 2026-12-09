@@ -5,7 +5,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from sayfalar import ALT, SITE, ust  # noqa: E402
 
-EPOSTA = "timandbora@gmail.com"
+EPOSTA = "info@hissekaceder.com"
 SIRKET = "FAST TMC LLC (Kennesaw, Georgia, ABD)"
 TARIH = "9 Aralık 2026"
 

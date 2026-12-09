@@ -32,7 +32,7 @@ hisselerin fiyatını şirketlerin gerçek varlıklarıyla karşılaştırmayı 
 sitede reklamı yapılan bir hisse yoktur.</p></div>
 <div class="k"><h2>Nasıl çalışıyoruz?</h2><p>Her hafta içi akşam borsa kapandıktan sonra robotumuz bütün hisseleri tarar; şirketlerin son açıkladığı bilançolardan defter değeri,
 NCAV ve net nakdi hisse başına hesaplar ve fırsat puanını günceller. Yöntemin ayrıntıları <a href="/#/nasil">Nasıl hesaplıyoruz?</a> sayfasındadır.</p></div>
-<div class="k"><h2>İletişim</h2><p>E-posta: <a href="mailto:timandbora@gmail.com">timandbora@gmail.com</a><br>Şirket: FAST TMC LLC (Kennesaw, Georgia, ABD)</p>
+<div class="k"><h2>İletişim</h2><p>E-posta: <a href="mailto:info@hissekaceder.com">info@hissekaceder.com</a><br>Şirket: FAST TMC LLC (Kennesaw, Georgia, ABD)</p>
 <p class="s">Veri hatası gördüyseniz hisse kodunu yazarak bize bildirin; kontrol edip düzeltiriz.</p></div><script>fetch('/data/bant.json').then(r=>r.json()).then(d=>{const f=(v,n)=>Number(v).toLocaleString('tr-TR',{minimumFractionDigits:n,maximumFractionDigits:n});
 const h=d.veri.map(i=>`<span><b>${i.ad}</b>${f(i.son,i.son>1000?0:i.son>100?2:4)}${i.birim?' '+i.birim:''} ${i.degisim==null?'':`<span class="${i.degisim>=0?'up':'dn'}">${i.degisim>=0?'▲':'▼'} %${f(Math.abs(i.degisim),2)}</span>`}</span>`).join('');
 document.getElementById('bant-ic').innerHTML=h+h}).catch(()=>{})</script></main><div class="yapis"><span>Borsanın en ucuz hisselerini gör</span><a href="/">Fırsat listesi →</a></div><footer><b>Yatırım tavsiyesi değildir.</b> Veriler şirketlerin kamuya açık finansal tablolarından otomatik hesaplanır ve hata içerebilir.
