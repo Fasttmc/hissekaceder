@@ -24,6 +24,9 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "site" / "data"
 CACHE = ROOT / "pipeline" / "cache" / "fin"
 FIN_MAX_AGE_DAYS = 7
+KAP_BUTCE = [150]  # bir çalıştırmada en fazla bu kadar KAP sorgusu (yavaş/limitli)
+import threading
+_kap_kilit = threading.Lock()
 
 # İş Yatırım tarama kriter kodları
 CRIT = {"fiyat": "7", "pd_mn": "8", "pd_usd_mn": "9", "halka_aciklik": "11", "fk": "28",
@@ -111,7 +114,7 @@ def financials(sym: str, refresh: bool) -> dict | None:
     if f.exists() and not refresh:
         c = json.loads(f.read_text(encoding="utf-8"))
         age = (dt.date.today() - dt.date.fromisoformat(c["tarih"])).days
-        if age < FIN_MAX_AGE_DAYS and c.get("pazar"):
+        if age < FIN_MAX_AGE_DAYS and (c.get("pazar") or KAP_BUTCE[0] <= 0):
             return c
     t = bp.Ticker(sym)
     banka = False
@@ -131,7 +134,15 @@ def financials(sym: str, refresh: bool) -> dict | None:
     rows = [(str(i), _num(v)) for i, v in df[col].items()]
     bm = balance_metrics(rows) if not banka else {"equity": None}
     res = {"tarih": dt.date.today().isoformat(), "donem": str(col), "banka": banka, "bilanco": bm}
-    for deneme in range(3):  # KAP: sektör ve pazar (Yıldız / Ana / Alt / Yakın İzleme)
+    old = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+    izin = False
+    if old.get("pazar"):
+        res["sektor"], res["pazar"] = old.get("sektor"), old["pazar"]
+    else:
+        with _kap_kilit:
+            izin = KAP_BUTCE[0] > 0
+            KAP_BUTCE[0] -= 1
+    for deneme in range(3 if izin else 0):  # KAP: sektör ve pazar (Yıldız / Ana / Alt / Yakın İzleme)
         try:
             k = get_kap_provider().get_company_details(sym) or {}
             if k.get("market") or k.get("sector"):
