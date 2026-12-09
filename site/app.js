@@ -214,6 +214,16 @@ async function uyeBilgi() {
 const premiumMu = b => b && b.premium_bitis && new Date(b.premium_bitis) > new Date();
 const tarihTR = t => t ? new Date(t).toLocaleDateString("tr-TR") : "—";
 
+function sifreGoz() { // her şifre kutusuna "göster/gizle" düğmesi
+  document.querySelectorAll('input[type=password]').forEach(inp => {
+    if (inp.dataset.goz) return; inp.dataset.goz = 1;
+    const kap = document.createElement("div"); kap.className = "sifre-kap"; inp.parentNode.insertBefore(kap, inp); kap.appendChild(inp);
+    const b = document.createElement("button"); b.type = "button"; b.className = "sifre-goz"; b.textContent = "Göster"; b.setAttribute("aria-label", "Şifreyi göster");
+    b.onclick = () => { const gizli = inp.type === "password"; inp.type = gizli ? "text" : "password"; b.textContent = gizli ? "Gizle" : "Göster"; b.setAttribute("aria-label", gizli ? "Şifreyi gizle" : "Şifreyi göster"); };
+    kap.appendChild(b);
+  });
+}
+
 function giris(sekme = "giris") {
   if (!SB) { $("#app").innerHTML = '<div class="yukl">Üyelik şu an kullanılamıyor.</div>'; return; }
   if (UYE) return hesabim();
@@ -237,6 +247,7 @@ function giris(sekme = "giris") {
   $("#app").innerHTML = `<h1>Hesabın</h1><p class="alt-baslik">Üye ol; portföyün ve takip listen her cihazda seninle olsun. Üyelik ücretsiz.</p>
     <div class="arac">${sek}</div><div class="kart">${formlar[sekme]}<p id="mesaj" class="alt-baslik" style="margin-top:10px"></p></div>`;
   document.querySelectorAll("[data-sek]").forEach(b => b.onclick = () => giris(b.dataset.sek));
+  sifreGoz();
   const msg = (t, hata) => { $("#mesaj").textContent = t; $("#mesaj").style.color = hata ? "#fca5a5" : "#86efac"; };
   const TR = m => ({"Invalid login credentials": "E-posta veya şifre hatalı.", "Email not confirmed": "E-postanı henüz onaylamadın. Gelen kutundaki onay bağlantısına tıkla.",
     "User already registered": "Bu e-postayla zaten kayıt var. Giriş yap sekmesini kullan."}[m] || m);
@@ -302,6 +313,7 @@ function sifreYenile() {
   if (!UYE) { $("#app").innerHTML = '<div class="yukl">Bağlantının süresi dolmuş olabilir. Tekrar "Şifremi unuttum" de.</div>'; return; }
   $("#app").innerHTML = `<h1>Yeni şifre belirle</h1><div class="kart"><form class="form" id="f"><div style="grid-column:1/-1"><label>Yeni şifre</label><input name="sifre" type="password" minlength="6" required autocomplete="new-password"></div>
     <div><button class="btn" style="width:100%">Kaydet</button></div></form><p id="mesaj" class="alt-baslik"></p></div>`;
+  sifreGoz();
   $("#f").onsubmit = async e => { e.preventDefault(); const {error} = await SB.auth.updateUser({password: new FormData(e.target).get("sifre")});
     $("#mesaj").textContent = error ? "Olmadı: " + error.message : "Şifren güncellendi."; };
 }

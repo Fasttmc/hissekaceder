@@ -47,3 +47,4 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 6px;b
 .bilgi p{color:#c9d5ea}.bilgi li{margin:6px 0;color:#c9d5ea}
 @media (max-width:560px){h1{font-size:22px}.satir{grid-template-columns:46px 1fr auto;padding:10px}.puan{width:46px;height:46px;font-size:16px}.ust{padding:12px 14px}main{padding:0 12px 24px}}
 nav{overflow-x:auto;max-width:100%;scrollbar-width:none}nav a{white-space:nowrap}@media (max-width:560px){nav a{padding:6px 9px;font-size:13px}.ust{gap:6px}}
+.sifre-kap{position:relative}.sifre-kap input{padding-right:70px}.sifre-goz{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:var(--kart2);color:var(--sari);border:1px solid var(--cizgi);border-radius:6px;padding:4px 8px;font-size:12px;cursor:pointer}
