@@ -16,6 +16,7 @@ const SB_URL = "https://sjmsripcryjljqghkzkb.supabase.co", SB_KEY = "sb_publisha
 const SB = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY, {auth: {flowType: "pkce", detectSessionInUrl: true, persistSession: true}}) : null;
 let UYE = null, TAKIP = null;
 const ODEME = {aylik: "https://buy.stripe.com/8x27sL2Wpd2SfZg7oLeAg05", yillik: "https://buy.stripe.com/eVq4gzbsV8MCeVceRdeAg03"};
+const PAHALI = 5; // PD/DD bu değerin üstündeyse "aşırı pahalı" uyarısı
 const UCRETSIZ_LISTE = 20, UCRETSIZ_PORTFOY = 5;
 const veri = {
   async takip() {
@@ -77,8 +78,9 @@ function liste() {
   if (filtre.tip === "nakit") l = l.filter(h => h.net_nakit > 0);
   if (filtre.tip === "dusen") l = l.filter(h => (h.dusus ?? 0) >= 70);
   if (filtre.tip === "bedelsiz") l = l.filter(h => (h.bedelsiz_kat ?? 0) >= 10).sort((a, b) => b.bedelsiz_kat - a.bedelsiz_kat);
+  if (filtre.tip === "pahali") l = l.filter(h => h.pddd >= PAHALI).sort((a, b) => b.pddd - a.pddd);
   if (filtre.tip === "takip") { const t = TAKIP || store.get("takip", VARSAYILAN_TAKIP); l = l.filter(h => t.includes(h.kod)); }
-  const chips = [["hepsi","En yüksek puan"],["ucuz","PD/DD < 1"],["nakit","Net nakitli"],["dusen","Zirveden %70+ düşmüş"],["bedelsiz","Bedelsiz potansiyeli"],["takip","Takip listem"]]
+  const chips = [["hepsi","En yüksek puan"],["ucuz","PD/DD < 1"],["nakit","Net nakitli"],["dusen","Zirveden %70+ düşmüş"],["bedelsiz","Bedelsiz potansiyeli"],["pahali","Aşırı pahalılar"],["takip","Takip listem"]]
     .map(([k, a]) => `<button class="chip ${filtre.tip === k ? "on" : ""}" data-tip="${k}">${a}</button>`).join("");
   $("#app").innerHTML = `
     <h1>Bugün hangi hisse kaç eder?</h1>
@@ -96,8 +98,8 @@ function liste() {
 function satir(h) {
   const kac = h.defter != null && h.fiyat ? `<span style="white-space:nowrap">Değeri <b style="display:inline;color:var(--yesil)">${tl(h.defter)}</b></span>` : "";
   return `<a class="satir" href="#/hisse/${esc(h.kod)}">${puanKutu(h)}
-    <div class="s-ad"><b>${esc(h.kod)}</b>${h.yip ? '<span class="rozet">YİP</span>' : ""}<span>${esc(h.ad)}</span>
-      <div class="s-tag">${esc((h.etiketler || [])[0] || (h.riskler || [])[0] || "")}</div></div>
+    <div class="s-ad"><b>${esc(h.kod)}</b>${h.yip ? '<span class="rozet">YİP</span>' : ""}${h.pddd >= PAHALI ? '<span class="rozet" style="background:#4a2a12;color:#fdba74">Pahalı</span>' : ""}<span>${esc(h.ad)}</span>
+      <div class="s-tag">${esc(h.pddd >= PAHALI ? `Defter değerinin ${nf(h.pddd, 1)} katı fiyatlanıyor` : (h.etiketler || [])[0] || (h.riskler || [])[0] || "")}</div></div>
     <div class="s-sag"><b>${tl(h.fiyat)}</b>${kac}<br>PD/DD ${nf(h.pddd)}</div></a>`;
 }
 
@@ -133,6 +135,7 @@ async function detay(kod) {
       ${iskonto != null ? `<p style="font-size:17px;margin:14px 0 4px">${iskonto > 0 ? `Hisse, şirketin defter değerinin <b style="color:var(--yesil)">%${nf(iskonto, 0)} altında</b> işlem görüyor.` : `Hisse, defter değerinin <b style="color:var(--sari)">%${nf(-iskonto, 0)} üstünde</b> fiyatlanıyor.`}</p>` : ""}
       ${bars}
       ${(h.etiketler || []).length ? `<div class="etiket">${h.etiketler.map(t => `<span>✓ ${esc(t)}</span>`).join("")}</div>` : ""}
+      ${h.pddd >= PAHALI ? `<div class="etiket risk"><span>⚠ Aşırı pahalı: borsa bu şirkete varlıklarının ${nf(h.pddd, 1)} katı değer biçiyor. Bu ancak çok hızlı büyüyen ya da çok kârlı şirketlerde haklı olabilir; düşüş riski yüksektir.</span></div>` : ""}
       ${(h.riskler || []).length ? `<div class="etiket risk">${h.riskler.map(t => `<span>⚠ ${esc(t)}</span>`).join("")}</div>` : ""}
     </div>
     <div class="arac"><button class="btn" id="takip">${takipte ? "✓ Takip listemde" : "+ Takip listeme ekle"}</button><a class="btn ikincil" href="#/portfoy?kod=${esc(kod)}">Portföyüme ekle</a></div>
