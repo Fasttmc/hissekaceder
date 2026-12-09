@@ -36,12 +36,16 @@ def taban(ilerleme):
     return im, d
 
 
-def giris(t, tarih):
+def giris(t, tarih, ilk=None):
     im, d = taban(t)
     ortala(d, 520, "BUGÜN", f(90), SARI)
     ortala(d, 650, "Defterinin en altındaki", f(68), BEYAZ)
     ortala(d, 740, "5 BIST hissesi", f(110), BEYAZ)
     ortala(d, 930, tarih, f(48, False), GRI)
+    if ilk:
+        d.rounded_rectangle((140, 1100, W - 140, 1330), 40, fill=(22, 32, 52))
+        ortala(d, 1130, "1 numara: defterinin", f(52, False), GRI)
+        ortala(d, 1200, f"%{round((1 - ilk['pddd']) * 100)} altında!", f(80), YESIL)
     ortala(d, 1500, "618 hisseyi her akşam tarıyoruz", f(44, False), GRI)
     return im
 
@@ -120,13 +124,15 @@ def main():
         n = int(s * FPS)
         for i in range(n):
             ilerleme = (gecen + i / FPS) / sure
-            im = giris(ilerleme, tarih) if sh == "g" else kapanis(ilerleme) if sh == "k" else kart(sh, sira, ilerleme)
-            k = min(1, i / 8)  # giriş: aşağıdan kayarak ve kararmadan açılma
+            im = giris(ilerleme, tarih, hs[0]) if sh == "g" else kapanis(ilerleme) if sh == "k" else kart(sh, sira, ilerleme)
+            k = 1 if sh == "g" else min(1, i / 8)  # giriş: aşağıdan kayarak ve kararmadan açılma
             if k < 1:
                 kay = int((1 - k) * 120)
                 yeni = Image.new("RGB", (W, H), BG)
                 yeni.paste(im.crop((0, 0, W, H - kay)), (0, kay))
                 im = Image.blend(Image.new("RGB", (W, H), BG), yeni, k)
+            if sh == "g" and i == 0:
+                im.save(os.path.join(CIKTI, "kapak.jpg"), quality=90)
             p.stdin.write(im.tobytes())
         gecen += s
     p.stdin.close(); p.wait(); os.remove(wav)
