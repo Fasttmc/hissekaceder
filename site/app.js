@@ -17,6 +17,7 @@ const SB = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY, {auth:
 let UYE = null, TAKIP = null, KUR = null;
 const ODEME = {aylik: "https://buy.stripe.com/8x27sL2Wpd2SfZg7oLeAg05", yillik: "https://buy.stripe.com/eVq4gzbsV8MCeVceRdeAg03"};
 const PAHALI = 5; // PD/DD bu değerin üstündeyse "aşırı pahalı" uyarısı
+const PORTAL = "https://billing.stripe.com/p/login/5kQcN59kN6EucN46kHeAg00";
 const UCRETSIZ_LISTE = 20, UCRETSIZ_PORTFOY = 5;
 const veri = {
   async takip() {
@@ -290,6 +291,8 @@ async function hesabim() {
     <div class="kart"><small>E-posta</small><b style="font-size:16px">${esc(UYE.email)}</b></div>
     <div class="kart"><small>Üyelik</small><b style="font-size:16px">${premiumMu(b) ? "Premium · " + tarihTR(b.premium_bitis) + "'e kadar" : "Ücretsiz"}</b></div>
     <div class="kart"><small>Üyelik tarihi</small><b style="font-size:16px">${tarihTR(b.created_at)}</b></div></div>
+    ${premiumMu(b) || b.abonelik_durum ? `<div class="kac"><b>Aboneliğin</b><p class="alt-baslik">${b.abonelik_durum === "iptal" ? "İptal edildi; Premium " + tarihTR(b.premium_bitis) + " tarihine kadar açık." : "Aktif, otomatik yenilenir."} Kartını değiştirebilir, faturalarını indirebilir ya da tek tıkla iptal edebilirsin.</p>
+      <a class="btn" target="_blank" rel="noopener" href="${PORTAL}?prefilled_email=${encodeURIComponent(UYE.email || "")}">Aboneliği yönet / iptal et</a></div>` : `<div class="kart"><b>Premium değilsin</b><p class="alt-baslik">618 hissenin tamamı ve sınırsız portföy için.</p><a class="btn" href="#/premium">Premium'a bak</a></div>`}
     <div class="arac"><a class="btn" href="#/portfoy">Portföyüm</a>${b.yonetici ? '<a class="btn ikincil" href="#/yonetim">Yönetim paneli</a>' : ""}<button class="btn ikincil" id="cikis">Çıkış yap</button></div>`;
   $("#cikis").onclick = async () => { await SB.auth.signOut(); location.hash = "#/"; };
 }
