@@ -202,30 +202,123 @@ function nasil() {
   <h2>Önemli</h2><p>Ucuz görünen her hisse fırsat değildir; bazı şirketler haklı sebeplerle ucuzdur. Bilançolar 3 ayda bir açıklanır, arada şirketin durumu değişmiş olabilir. Bu site yatırım tavsiyesi vermez; bir tarama ve araştırma aracıdır.</p></div>`;
 }
 
-function giris() {
+let UYE_BILGI = null;
+async function uyeBilgi() {
+  if (!UYE) { UYE_BILGI = null; return null; }
+  const {data} = await SB.from("uyeler").select("ad,eposta,premium_bitis,yonetici,created_at").eq("user_id", UYE.id).maybeSingle();
+  UYE_BILGI = data || {}; return UYE_BILGI;
+}
+const premiumMu = b => b && b.premium_bitis && new Date(b.premium_bitis) > new Date();
+const tarihTR = t => t ? new Date(t).toLocaleDateString("tr-TR") : "—";
+
+function giris(sekme = "giris") {
   if (!SB) { $("#app").innerHTML = '<div class="yukl">Üyelik şu an kullanılamıyor.</div>'; return; }
-  if (UYE) {
-    $("#app").innerHTML = `<h1>Hesabım</h1><p class="alt-baslik">${esc(UYE.email)} ile giriş yaptın. Portföyün ve takip listen buluta kaydediliyor.</p>
-      <div class="arac"><a class="btn" href="#/portfoy">Portföyüme git</a><button class="btn ikincil" id="cikis">Çıkış yap</button></div>`;
-    $("#cikis").onclick = async () => { await SB.auth.signOut(); location.hash = "#/"; };
-    return;
-  }
-  $("#app").innerHTML = `<h1>Ücretsiz üye ol / giriş yap</h1>
-    <p class="alt-baslik">Şifre yok. E-posta adresini yaz, sana bir giriş bağlantısı gönderelim. Bağlantıya tıklayınca giriş yapmış olursun.</p>
-    <div class="kart"><form class="form" id="girisf"><div style="grid-column:1/-1"><label>E-posta</label><input name="eposta" type="email" required placeholder="ornek@gmail.com" autocomplete="email"></div>
-    <div><button class="btn" style="width:100%">Giriş bağlantısı gönder</button></div></form><p id="girism" class="alt-baslik" style="margin-top:10px"></p></div>
-    <p class="alt-baslik" style="margin-top:12px">Üye olunca portföyün ve takip listen her cihazda (telefon, bilgisayar) senkron olur.</p>`;
-  $("#girisf").onsubmit = async e => {
-    e.preventDefault(); const b = e.target.querySelector("button"); b.disabled = true;
-    const eposta = new FormData(e.target).get("eposta");
-    const {error} = await SB.auth.signInWithOtp({email: eposta, options: {emailRedirectTo: location.origin + "/#/portfoy"}});
-    $("#girism").textContent = error ? "Gönderilemedi: " + error.message : `${eposta} adresine giriş bağlantısı gönderdik. E-postanı (gerekirse spam klasörünü) kontrol et.`;
-    if (error) b.disabled = false;
+  if (UYE) return hesabim();
+  const sek = [["giris", "Giriş yap"], ["kayit", "Kayıt ol"], ["baglanti", "Şifresiz giriş"]]
+    .map(([k, a]) => `<button class="chip ${sekme === k ? "on" : ""}" data-sek="${k}">${a}</button>`).join("");
+  const formlar = {
+    giris: `<form class="form" id="f"><div style="grid-column:1/-1"><label>E-posta</label><input name="eposta" type="email" required autocomplete="email"></div>
+      <div style="grid-column:1/-1"><label>Şifre</label><input name="sifre" type="password" required autocomplete="current-password"></div>
+      <div><button class="btn" style="width:100%">Giriş yap</button></div></form>
+      <p style="margin-top:10px"><a href="#" id="unuttum" class="alt-baslik" style="color:var(--sari)">Şifremi unuttum</a></p>`,
+    kayit: `<form class="form" id="f"><div style="grid-column:1/-1"><label>Ad Soyad</label><input name="ad" required autocomplete="name"></div>
+      <div style="grid-column:1/-1"><label>E-posta</label><input name="eposta" type="email" required autocomplete="email"></div>
+      <div style="grid-column:1/-1"><label>Telefon (isteğe bağlı)</label><input name="telefon" type="tel" autocomplete="tel"></div>
+      <div style="grid-column:1/-1"><label>Şifre (en az 6 karakter)</label><input name="sifre" type="password" minlength="6" required autocomplete="new-password"></div>
+      <div style="grid-column:1/-1;font-size:13px;color:var(--soluk)"><label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" required style="width:auto;margin-top:3px"> Buradaki verilerin yatırım tavsiyesi olmadığını, bilgilendirme amaçlı olduğunu kabul ediyorum.</label></div>
+      <div><button class="btn" style="width:100%">Ücretsiz kayıt ol</button></div></form>`,
+    baglanti: `<p class="alt-baslik">Şifre hatırlamak istemiyorsan e-postana tek tıkla giriş bağlantısı gönderelim.</p>
+      <form class="form" id="f"><div style="grid-column:1/-1"><label>E-posta</label><input name="eposta" type="email" required autocomplete="email"></div>
+      <div><button class="btn" style="width:100%">Bağlantı gönder</button></div></form>`
   };
+  $("#app").innerHTML = `<h1>Hesabın</h1><p class="alt-baslik">Üye ol; portföyün ve takip listen her cihazda seninle olsun. Üyelik ücretsiz.</p>
+    <div class="arac">${sek}</div><div class="kart">${formlar[sekme]}<p id="mesaj" class="alt-baslik" style="margin-top:10px"></p></div>`;
+  document.querySelectorAll("[data-sek]").forEach(b => b.onclick = () => giris(b.dataset.sek));
+  const msg = (t, hata) => { $("#mesaj").textContent = t; $("#mesaj").style.color = hata ? "#fca5a5" : "#86efac"; };
+  const TR = m => ({"Invalid login credentials": "E-posta veya şifre hatalı.", "Email not confirmed": "E-postanı henüz onaylamadın. Gelen kutundaki onay bağlantısına tıkla.",
+    "User already registered": "Bu e-postayla zaten kayıt var. Giriş yap sekmesini kullan."}[m] || m);
+  if ($("#unuttum")) $("#unuttum").onclick = async e => {
+    e.preventDefault(); const ep = $("#f [name=eposta]").value; if (!ep) return msg("Önce e-posta adresini yaz.", true);
+    const {error} = await SB.auth.resetPasswordForEmail(ep, {redirectTo: location.origin + "/#/sifre"});
+    error ? msg(TR(error.message), true) : msg("Şifre yenileme bağlantısı e-postana gönderildi.");
+  };
+  $("#f").onsubmit = async e => {
+    e.preventDefault(); const f = new FormData(e.target), b = e.target.querySelector("button"); b.disabled = true; msg("");
+    let error;
+    if (sekme === "giris") ({error} = await SB.auth.signInWithPassword({email: f.get("eposta"), password: f.get("sifre")}));
+    if (sekme === "kayit") {
+      let data; ({data, error} = await SB.auth.signUp({email: f.get("eposta"), password: f.get("sifre"),
+        options: {emailRedirectTo: location.origin + "/#/portfoy", data: {ad: f.get("ad"), telefon: f.get("telefon") || null}}}));
+      if (!error && !data.session) { msg(`Kaydın alındı! ${f.get("eposta")} adresine onay bağlantısı gönderdik. Bağlantıya tıklayınca hesabın açılır.`); return; }
+    }
+    if (sekme === "baglanti") {
+      ({error} = await SB.auth.signInWithOtp({email: f.get("eposta"), options: {emailRedirectTo: location.origin + "/#/portfoy"}}));
+      if (!error) { msg("Giriş bağlantısı gönderildi. E-postanı (gerekirse spam klasörünü) kontrol et."); return; }
+    }
+    if (error) { b.disabled = false; return msg(TR(error.message), true); }
+    location.hash = "#/portfoy";
+  };
+}
+
+async function hesabim() {
+  const b = UYE_BILGI || await uyeBilgi() || {};
+  $("#app").innerHTML = `<h1>Hesabım</h1>
+    <div class="kartlar"><div class="kart"><small>Ad</small><b style="font-size:16px">${esc(b.ad || "—")}</b></div>
+    <div class="kart"><small>E-posta</small><b style="font-size:16px">${esc(UYE.email)}</b></div>
+    <div class="kart"><small>Üyelik</small><b style="font-size:16px">${premiumMu(b) ? "Premium · " + tarihTR(b.premium_bitis) + "'e kadar" : "Ücretsiz"}</b></div>
+    <div class="kart"><small>Üyelik tarihi</small><b style="font-size:16px">${tarihTR(b.created_at)}</b></div></div>
+    <div class="arac"><a class="btn" href="#/portfoy">Portföyüm</a>${b.yonetici ? '<a class="btn ikincil" href="#/yonetim">Yönetim paneli</a>' : ""}<button class="btn ikincil" id="cikis">Çıkış yap</button></div>`;
+  $("#cikis").onclick = async () => { await SB.auth.signOut(); location.hash = "#/"; };
+}
+
+function sifreYenile() {
+  if (!UYE) { $("#app").innerHTML = '<div class="yukl">Bağlantının süresi dolmuş olabilir. Tekrar "Şifremi unuttum" de.</div>'; return; }
+  $("#app").innerHTML = `<h1>Yeni şifre belirle</h1><div class="kart"><form class="form" id="f"><div style="grid-column:1/-1"><label>Yeni şifre</label><input name="sifre" type="password" minlength="6" required autocomplete="new-password"></div>
+    <div><button class="btn" style="width:100%">Kaydet</button></div></form><p id="mesaj" class="alt-baslik"></p></div>`;
+  $("#f").onsubmit = async e => { e.preventDefault(); const {error} = await SB.auth.updateUser({password: new FormData(e.target).get("sifre")});
+    $("#mesaj").textContent = error ? "Olmadı: " + error.message : "Şifren güncellendi."; };
+}
+
+async function yonetim() {
+  const b = UYE_BILGI || await uyeBilgi();
+  if (!b || !b.yonetici) { $("#app").innerHTML = '<div class="yukl">Bu sayfa sadece yöneticiler içindir.</div>'; return; }
+  $("#app").innerHTML = '<div class="yukl">Yönetim verileri yükleniyor…</div>';
+  const [u, p, t] = await Promise.all([SB.from("uyeler").select("user_id,ad,eposta,telefon,premium_bitis,yonetici,son_giris,created_at").order("created_at", {ascending: false}),
+    SB.from("portfoy").select("user_id,kod,lot,fiyat"), SB.from("takip").select("user_id,kod")]);
+  if (u.error) { $("#app").innerHTML = `<div class="yukl">Hata: ${esc(u.error.message)}</div>`; return; }
+  const uyeler = u.data, port = p.data || [], tak = t.data || [], simdi = Date.now(), gun = 864e5;
+  const say = (arr, f) => arr.filter(f).length;
+  const portSay = {}; port.forEach(x => portSay[x.user_id] = (portSay[x.user_id] || 0) + 1);
+  const enCok = arr => { const c = {}; arr.forEach(x => c[x.kod] = (c[x.kod] || 0) + 1); return Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 10); };
+  const kartlar = [["Toplam üye", uyeler.length], ["Son 7 gün yeni üye", say(uyeler, x => simdi - new Date(x.created_at) < 7 * gun)],
+    ["Son 7 gün giriş yapan", say(uyeler, x => x.son_giris && simdi - new Date(x.son_giris) < 7 * gun)], ["Premium üye", say(uyeler, premiumMu)],
+    ["Portföy kaydı", port.length], ["Portföyü olan üye", Object.keys(portSay).length]]
+    .map(([a, v]) => `<div class="kart"><small>${a}</small><b>${v}</b></div>`).join("");
+  const liste = (baslik, arr) => `<div class="kart"><b>${baslik}</b><table style="margin-top:8px">${arr.map(([k, n]) => `<tr><td><a href="#/hisse/${esc(k)}">${esc(k)}</a></td><td>${n} üye</td></tr>`).join("") || "<tr><td>Henüz yok</td></tr>"}</table></div>`;
+  const satirlar = uyeler.map(x => `<tr><td style="text-align:left"><b>${esc(x.ad || "—")}</b>${x.yonetici ? ' <span class="rozet" style="background:#1e3a5f;color:#93c5fd">Yönetici</span>' : ""}<br><small class="alt-baslik">${esc(x.eposta || "")}${x.telefon ? " · " + esc(x.telefon) : ""}</small></td>
+    <td>${tarihTR(x.created_at)}</td><td>${tarihTR(x.son_giris)}</td><td>${portSay[x.user_id] || 0}</td>
+    <td>${premiumMu(x) ? '<b style="color:var(--yesil)">' + tarihTR(x.premium_bitis) + "</b>" : "Ücretsiz"}</td>
+    <td style="white-space:nowrap"><button class="chip" data-p="${x.user_id}" data-g="30">+1 ay</button> <button class="chip" data-p="${x.user_id}" data-g="365">+1 yıl</button>${premiumMu(x) ? ` <button class="chip" data-p="${x.user_id}" data-g="0">Kaldır</button>` : ""}</td></tr>`).join("");
+  $("#app").innerHTML = `<h1>Yönetim paneli</h1><p class="alt-baslik">Sadece sen görüyorsun. Veriler canlıdır.</p>
+    <div class="kartlar">${kartlar}</div>
+    <div class="kartlar">${liste("En çok portföye eklenen hisseler", enCok(port))}${liste("En çok takip edilen hisseler", enCok(tak))}</div>
+    <h2>Üyeler</h2><div class="arac"><input id="uara" placeholder="Ad veya e-posta ara"></div>
+    <div class="kart" style="overflow-x:auto"><table id="utab"><tr><th style="text-align:left">Üye</th><th>Kayıt</th><th>Son giriş</th><th>Portföy</th><th>Üyelik</th><th>Premium</th></tr>${satirlar}</table></div>`;
+  $("#uara").oninput = e => { const q = e.target.value.toLocaleLowerCase("tr-TR"); document.querySelectorAll("#utab tr").forEach((tr, i) => { if (i) tr.hidden = !tr.innerText.toLocaleLowerCase("tr-TR").includes(q); }); };
+  document.querySelectorAll("[data-p]").forEach(btn => btn.onclick = async () => {
+    const x = uyeler.find(y => y.user_id === btn.dataset.p), g = +btn.dataset.g;
+    const temel = premiumMu(x) ? new Date(x.premium_bitis).getTime() : simdi;
+    const yeni = g ? new Date(temel + g * gun).toISOString() : null;
+    btn.disabled = true; const {error} = await SB.from("uyeler").update({premium_bitis: yeni}).eq("user_id", x.user_id);
+    if (error) { alert("Kaydedilemedi: " + error.message); btn.disabled = false; return; } yonetim();
+  });
 }
 
 function navGuncelle() {
   const a = $("#nav-giris"); if (a) a.textContent = UYE ? "Hesabım" : "Giriş";
+  let y = $("#nav-yonetim");
+  if (UYE_BILGI && UYE_BILGI.yonetici && !y) { y = document.createElement("a"); y.id = "nav-yonetim"; y.href = "#/yonetim"; y.dataset.nav = "yonetim"; y.textContent = "Yönetim"; $("nav").appendChild(y); }
+  if (y && !(UYE_BILGI && UYE_BILGI.yonetici)) y.remove();
 }
 
 function yonlendir() {
@@ -239,6 +332,8 @@ function yonlendir() {
   if (parca[0] === "portfoy") return portfoy(new URLSearchParams(qs || "").get("kod"));
   if (parca[0] === "nasil") return nasil();
   if (parca[0] === "giris") return giris();
+  if (parca[0] === "sifre") return sifreYenile();
+  if (parca[0] === "yonetim") return yonetim();
   liste();
 }
 
@@ -251,10 +346,14 @@ async function basla() {
   $("#guncel").textContent = "Son tarama: " + (META.guncelleme || "—");
   if (SB) {
     const {data} = await SB.auth.getSession(); UYE = data.session?.user || null;
-    if (UYE) { await veri.tasi(); }
+    if (UYE) { await veri.tasi(); await uyeBilgi(); SB.rpc("son_giris_kaydet"); }
     SB.auth.onAuthStateChange((olay, oturum) => {
+      if (olay === "PASSWORD_RECOVERY") { UYE = oturum?.user || null; location.hash = "#/sifre"; return; }
       const yeni = oturum?.user || null;
-      if ((yeni?.id || null) !== (UYE?.id || null)) { UYE = yeni; TAKIP = null; navGuncelle(); if (UYE) veri.tasi().then(yonlendir); else yonlendir(); }
+      if ((yeni?.id || null) !== (UYE?.id || null)) {
+        UYE = yeni; TAKIP = null; UYE_BILGI = null;
+        setTimeout(async () => { if (UYE) { await veri.tasi(); await uyeBilgi(); SB.rpc("son_giris_kaydet"); } navGuncelle(); yonlendir(); }, 0);
+      }
     });
   }
   await veri.takip(); navGuncelle();
