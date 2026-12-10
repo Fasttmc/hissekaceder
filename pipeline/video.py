@@ -159,7 +159,7 @@ def main():
              "618 hissenin tam listesi ücretsiz: hissekaceder.com (profildeki bağlantı)\n"
              "Takip et, her akşam yeni liste 🔔\n\n"
              "⚠️ Yatırım tavsiyesi değildir.\n\n"
-             f"#borsa #borsaistanbul #bist100 #hisse #hisseanalizi #yatırım #ucuzhisse #defterdeğeri #finans #keşfet {kodlar}")
+             "#borsa #borsaistanbul #bist100 #hisse #yatırım")
     open(os.path.join(CIKTI, "gunun5.txt"), "w").write(metin)
     print(mp4, os.path.getsize(mp4))
 
