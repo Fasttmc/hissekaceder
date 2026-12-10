@@ -26,12 +26,25 @@ def ortala(d, y, t, font, renk):
     d.text(((W - w) / 2, y), t, font=font, fill=renk)
 
 
+AYLAR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
+GUNLER = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
+TARIH = ""
+
+
+def uzun_tarih(t):
+    import datetime
+    g, a, y = map(int, t.split("."))
+    return f"{g} {AYLAR[a-1]} {y} {GUNLER[datetime.date(y, a, g).weekday()]}"
+
+
 def taban(ilerleme):
     im = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(im)
     d.rounded_rectangle((60, 90, 200, 230), 30, fill=SARI)
     d.text((88, 112), "₺?", font=f(78), fill=(17, 17, 17))
     d.text((225, 118), "Hisse Kaç Eder?", font=f(56), fill=BEYAZ)
+    d.rounded_rectangle((60, 250, W - 60, 330), 24, fill=(22, 32, 52))
+    ortala(d, 262, "📅 " if False else TARIH, f(50), SARI)
     d.rectangle((0, H - 14, int(W * ilerleme), H), fill=SARI)
     return im, d
 
@@ -41,7 +54,6 @@ def giris(t, tarih, ilk=None):
     ortala(d, 520, "BUGÜN", f(90), SARI)
     ortala(d, 650, "Defterinin en altındaki", f(68), BEYAZ)
     ortala(d, 740, "5 BIST hissesi", f(110), BEYAZ)
-    ortala(d, 930, tarih, f(48, False), GRI)
     if ilk:
         d.rounded_rectangle((140, 1100, W - 140, 1330), 40, fill=(22, 32, 52))
         ortala(d, 1130, "1 numara: defterinin", f(52, False), GRI)
@@ -52,8 +64,8 @@ def giris(t, tarih, ilk=None):
 
 def kart(x, sira, t):
     im, d = taban(t)
-    ortala(d, 330, f"#{sira}", f(90), SARI)
-    ortala(d, 470, x["kod"], f(190), BEYAZ)
+    ortala(d, 370, f"#{sira}", f(90), SARI)
+    ortala(d, 480, x["kod"], f(190), BEYAZ)
     ad = x["ad"][:28]
     ortala(d, 700, ad, f(54, False), GRI)
     alt = round((1 - x["pddd"]) * 100)
@@ -108,6 +120,8 @@ def main():
     os.makedirs(CIKTI, exist_ok=True)
     meta = json.load(open(os.path.join(KOK, "site/data/meta.json")))
     tarih = meta["guncelleme"].split()[0]
+    global TARIH
+    TARIH = uzun_tarih(tarih)
     hs = sec()
     sahneler = [("g", 3.0)] + [(x, 3.2) for x in hs] + [("k", 3.5)]
     sure = sum(s for _, s in sahneler)
@@ -138,7 +152,7 @@ def main():
     p.stdin.close(); p.wait(); os.remove(wav)
     kodlar = " ".join(f"#{x['kod']}" for x in hs)
     alt = round((1 - hs[0]["pddd"]) * 100)
-    metin = (f"Bu hisse defterinin %{alt} altında işlem görüyor 😳 ({tarih})\n\n"
+    metin = (f"📅 {TARIH}\n" f"Bu hisse defterinin %{alt} altında işlem görüyor 😳\n\n"
              "Bugünün en ucuz 5 BIST hissesi:\n"
              + "\n".join(f"{i+1}. {x['kod']} – PD/DD {x['pddd']:.2f}" for i, x in enumerate(hs))
              + "\n\nSenin listende hangisi var? Yorumlara yaz 👇\n"
