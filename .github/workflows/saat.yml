@@ -1,0 +1,39 @@
+name: Saat (zamanlayıcı)
+# GitHub'ın cron'u güvenilmez; bu iş ~5,5 saat açık kalıp bandı ve akşam taramasını
+# kendisi tetikler, sonunda kendini yeniden başlatır. Cron sadece zincir koparsa yedek.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "7 */2 * * *"
+permissions: {actions: write}
+jobs:
+  saat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+      R: ${{ github.repository }}
+    steps:
+      - name: Başka saat çalışıyorsa çık
+        id: kontrol
+        run: |
+          sleep 90
+          n=$(gh api "repos/$R/actions/workflows/saat.yml/runs?status=in_progress" -q '.total_count')
+          if [ "$n" -gt 1 ]; then echo "zaten çalışıyor"; echo "cik=1" >> $GITHUB_OUTPUT; fi
+      - name: Döngü
+        if: steps.kontrol.outputs.cik != '1'
+        run: |
+          bas=$(date +%s)
+          while [ $(( $(date +%s) - bas )) -lt 19800 ]; do
+            gh api -X POST "repos/$R/actions/workflows/bant.yml/dispatches" -f ref=main || true
+            gun=$(date -u +%u); dk=$(( 10#$(date -u +%H) * 60 + 10#$(date -u +%M) ))
+            if [ "$gun" -le 5 ] && [ "$dk" -ge 945 ] && [ "$dk" -lt 1140 ]; then
+              bugun=$(date -u +%F)
+              var=$(gh api "repos/$R/actions/workflows/tarama.yml/runs?created=>=${bugun}T15:30:00Z" -q '.total_count')
+              if [ "$var" = "0" ]; then gh api -X POST "repos/$R/actions/workflows/tarama.yml/dispatches" -f ref=main && echo "tarama başlatıldı"; fi
+            fi
+            sleep 1800
+          done
+      - name: Kendini yeniden başlat
+        if: always() && steps.kontrol.outputs.cik != '1'
+        run: gh api -X POST "repos/$R/actions/workflows/saat.yml/dispatches" -f ref=main
