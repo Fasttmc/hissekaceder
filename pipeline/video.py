@@ -8,20 +8,7 @@ from PIL import Image, ImageDraw, ImageFont
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CIKTI = os.path.join(KOK, "site", "video")
 W, H, FPS = 1080, 1920, 30
-BG, SARI, BEYAZ, GRI, YESIL, KIRMIZI = (245, 181, 15), (11, 18, 32), (17, 17, 17), (70, 60, 40), (8, 130, 55), (200, 30, 30)
-KART = (255, 255, 255)
-_ARKA = None
-
-
-def arka():
-    global _ARKA
-    if _ARKA is None:
-        g = Image.new("RGB", (1, H))
-        for y in range(H):
-            k = y / H
-            g.putpixel((0, y), (int(248 - 16 * k), int(190 - 62 * k), int(30 - 20 * k)))
-        _ARKA = g.resize((W, H))
-    return _ARKA.copy()
+BG, SARI, BEYAZ, GRI, YESIL, KIRMIZI = (11, 18, 32), (240, 165, 15), (245, 245, 245), (150, 160, 175), (52, 199, 89), (255, 90, 90)
 FB = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 FR = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 f = lambda s, b=True: ImageFont.truetype(FB if b else FR, s)
@@ -51,13 +38,13 @@ def uzun_tarih(t):
 
 
 def taban(ilerleme):
-    im = arka()
+    im = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(im)
     d.rounded_rectangle((60, 90, 200, 230), 30, fill=SARI)
-    d.text((88, 112), "₺?", font=f(78), fill=(245, 181, 15))
+    d.text((88, 112), "₺?", font=f(78), fill=(17, 17, 17))
     d.text((225, 118), "Hisse Kaç Eder?", font=f(56), fill=BEYAZ)
-    d.rounded_rectangle((60, 250, W - 60, 330), 24, fill=SARI)
-    ortala(d, 262, TARIH, f(50), (245, 181, 15))
+    d.rounded_rectangle((60, 250, W - 60, 330), 24, fill=(22, 32, 52))
+    ortala(d, 262, "📅 " if False else TARIH, f(50), SARI)
     d.rectangle((0, H - 14, int(W * ilerleme), H), fill=SARI)
     return im, d
 
@@ -68,7 +55,7 @@ def giris(t, tarih, ilk=None):
     ortala(d, 650, "Defterinin en altındaki", f(68), BEYAZ)
     ortala(d, 740, "5 BIST hissesi", f(110), BEYAZ)
     if ilk:
-        d.rounded_rectangle((140, 1100, W - 140, 1330), 40, fill=KART)
+        d.rounded_rectangle((140, 1100, W - 140, 1330), 40, fill=(22, 32, 52))
         ortala(d, 1130, "1 numara: defterinin", f(52, False), GRI)
         ortala(d, 1200, f"%{round((1 - ilk['pddd']) * 100)} altında!", f(80), YESIL)
     ortala(d, 1500, "618 hisseyi her akşam tarıyoruz", f(44, False), GRI)
@@ -90,7 +77,7 @@ def kart(x, sira, t):
     ]
     y = 880
     for et, de, r in satirlar:
-        d.rounded_rectangle((90, y, W - 90, y + 140), 28, fill=KART)
+        d.rounded_rectangle((90, y, W - 90, y + 140), 28, fill=(22, 32, 52))
         d.text((140, y + 40), et, font=f(52, False), fill=GRI)
         w = d.textlength(de, font=f(64))
         d.text((W - 140 - w, y + 34), de, font=f(64), fill=r)
@@ -103,7 +90,7 @@ def kapanis(t):
     ortala(d, 600, "Tam liste ve 618 hisse", f(70), BEYAZ)
     ortala(d, 700, "ücretsiz:", f(70), BEYAZ)
     d.rounded_rectangle((110, 860, W - 110, 1040), 40, fill=SARI)
-    ortala(d, 912, "hissekaceder.com", f(74), (245, 181, 15))
+    ortala(d, 912, "hissekaceder.com", f(74), (17, 17, 17))
     ortala(d, 1200, "Takip et, her gün yeni liste", f(52, False), GRI)
     ortala(d, 1560, "Yatırım tavsiyesi değildir.", f(44, False), GRI)
     return im
@@ -155,9 +142,9 @@ def main():
             k = 1 if sh == "g" else min(1, i / 8)  # giriş: aşağıdan kayarak ve kararmadan açılma
             if k < 1:
                 kay = int((1 - k) * 120)
-                yeni = arka()
+                yeni = Image.new("RGB", (W, H), BG)
                 yeni.paste(im.crop((0, 0, W, H - kay)), (0, kay))
-                im = Image.blend(arka(), yeni, k)
+                im = Image.blend(Image.new("RGB", (W, H), BG), yeni, k)
             if sh == "g" and i == 0:
                 im.save(os.path.join(CIKTI, "kapak.jpg"), quality=90)
             p.stdin.write(im.tobytes())
