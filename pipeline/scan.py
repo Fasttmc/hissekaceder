@@ -59,10 +59,15 @@ def screener_all() -> dict[str, dict]:
     out: dict[str, dict] = {}
     for name, cid in [("fiyat", "7")] + [(n, c) for n, c in CRIT.items() if c != "7"]:
         lo, hi = WIDE[cid]
-        try:
-            rows = prov.screen(criterias=[[cid, str(lo), str(hi), "False"]])
-        except Exception as e:
-            log("kriter alınamadı", name, e)
+        rows = None
+        for deneme in range(3):
+            try:
+                rows = prov.screen(criterias=[[cid, str(lo), str(hi), "False"]])
+                break
+            except Exception as e:
+                log("kriter alınamadı", name, f"deneme {deneme + 1}", e)
+                time.sleep(10 * (deneme + 1))
+        if rows is None:
             continue
         for r in rows:
             sym = (r.get("symbol") or "").strip().upper()
