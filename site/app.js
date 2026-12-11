@@ -126,7 +126,7 @@ function bolunmeKart(g) {
 
 function grafik(seri, bol) {
   if (!seri || seri.length < 2) return "";
-  const W = 640, H = 260, L = 52, R = 14, T = 22, B = 26, v = seri.map(x => x[1]);
+  const W = 640, H = 270, L = 52, R = 14, T = 30, B = 26, v = seri.map(x => x[1]);
   const mx = Math.max(...v), mi = Math.min(...v), imx = v.indexOf(mx), imi = v.indexOf(mi), son = v[v.length - 1];
   const X = i => L + i * (W - L - R) / (v.length - 1), Y = y => T + (mx - y) / ((mx - mi) || 1) * (H - T - B);
   const renk = son >= v[0] ? "#22c55e" : "#ef4444";
@@ -138,7 +138,7 @@ function grafik(seri, bol) {
   seri.forEach((x, i) => { if (i && x[0].slice(0, 4) !== seri[i - 1][0].slice(0, 4)) yil += `<line x1="${X(i)}" x2="${X(i)}" y1="${T}" y2="${H - B}" stroke="#1e293b"/><text x="${X(i)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#94a3b8">${x[0].slice(0, 4)}</text>`; });
   let bl = "";
   (bol || []).forEach(([t, k]) => { const i = seri.findIndex(x => x[0] >= t); if (i > 0) bl += `<line x1="${X(i)}" x2="${X(i)}" y1="${T}" y2="${H - B}" stroke="#f59e0b" stroke-dasharray="4 3"/><text x="${X(i) + 4}" y="${T + 10}" font-size="11" fill="#f59e0b">Bölünme 1:${k}</text>`; });
-  const nokta = (i, y, et, renk2) => { const sag = i > v.length * 0.7; return `<circle cx="${X(i)}" cy="${Y(y)}" r="4" fill="${renk2}"/><text x="${X(i) + (sag ? -7 : 7)}" y="${Y(y) + (y === mx ? -6 : y === mi ? 14 : 4)}" text-anchor="${sag ? "end" : "start"}" font-size="12" font-weight="700" fill="${renk2}">${et}</text>`; };
+  const nokta = (i, y, et, renk2) => { const sag = i > v.length * 0.7; return `<circle cx="${X(i)}" cy="${Y(y)}" r="4" fill="${renk2}"/><text x="${X(i) + (sag ? -7 : 7)}" y="${Y(y) + (y === mx ? -8 : y === mi ? -9 : 4)}" text-anchor="${sag ? "end" : "start"}" font-size="12" font-weight="700" fill="${renk2}">${et}</text>`; };
   return `<svg class="grafik" viewBox="0 0 ${W} ${H}" style="height:auto">${g}${yil}${bl}<path d="${d} L${X(v.length - 1)} ${H - B} L${X(0)} ${H - B}Z" fill="${renk}" opacity=".12"/><path d="${d}" fill="none" stroke="${renk}" stroke-width="2"/>${nokta(imx, mx, `Zirve ${f(mx)} ₺ (${seri[imx][0].slice(0, 7)})`, "#22c55e")}${nokta(imi, mi, `Dip ${f(mi)} ₺ (${seri[imi][0].slice(0, 7)})`, "#ef4444")}${imi !== v.length - 1 ? nokta(v.length - 1, son, `Şimdi ${f(son)} ₺`, "#f8fafc") : ""}</svg>
     <div class="bar-l"><span>Zirveden düşüş: %${(100 * (1 - son / mx)).toFixed(0)}</span><span>Dipten yükseliş: %${(100 * (son / mi - 1)).toFixed(0)}</span>${(bol || []).length ? "<span>Fiyatlar bölünmeye göre düzeltildi</span>" : ""}</div>`;
 }
