@@ -257,6 +257,12 @@ def main():
     log(f"taramada {len(base)} hisse")
     if not base:
         raise SystemExit("Tarama boş döndü - kaynak erişilemiyor olabilir")
+    import statistics, score as _sc
+    oran = [v["pddd"] / v["pddd_tarihsel"] for v in base.values()
+            if (v.get("pddd") or 0) > 0 and (v.get("pddd_tarihsel") or 0) > 0]
+    if len(oran) > 50:
+        _sc.PIYASA_ORAN = statistics.median(oran)
+    log(f"piyasa PD/DD ÷ tarihsel medyanı: {_sc.PIYASA_ORAN:.2f}")
     syms = sorted(base)[: a.limit] if a.limit else sorted(base)
     yip = yip_list()
     usd = usd_series()

@@ -59,6 +59,9 @@ def balance_metrics(rows: list[tuple[str, float | None]]) -> dict:
     )
 
 
+PIYASA_ORAN = 1.0  # scan.py piyasa medyanı (PD/DD ÷ tarihsel PD/DD) ile günceller
+
+
 def per_share(bm: dict, shares: float | None) -> dict:
     if not shares or shares <= 0:
         return {}
@@ -136,8 +139,9 @@ def opportunity(s: dict) -> dict:
         h += 8
         tags.append("Net nakit pozisyonunda (nakdi borcundan fazla)")
     hpb = s.get("pddd_tarihsel")
-    if pb is not None and pb > 0 and hpb and hpb > 0 and pb < hpb * 0.25:
-        uyari.append("PD/DD kendi geçmiş ortalamasının çok altında: bilançoda yeniden değerleme ya da veri hatası olabilir, KAP'tan kontrol edin")
+    # Piyasa genel olarak düştüğünde herkes geçmişinin altındadır; sadece piyasadan da çok sapanı işaretle
+    if pb is not None and pb > 0 and hpb and hpb > 0 and pb / hpb < PIYASA_ORAN * 0.3:
+        uyari.append("PD/DD, piyasanın geneline göre bile kendi geçmişinin çok altında: bilançoda yeniden değerleme ya da veri hatası olabilir, KAP'tan kontrol edin")
     if pb is not None and pb > 0 and hpb and hpb > 0 and pb < hpb * 0.7:
         h += 5
         tags.append("Kendi tarihsel PD/DD ortalamasının belirgin altında")
