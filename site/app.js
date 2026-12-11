@@ -81,8 +81,13 @@ function liste() {
   if (filtre.tip === "dusen") l = l.filter(h => (h.dusus ?? 0) >= 70);
   if (filtre.tip === "bedelsiz") l = l.filter(h => (h.bedelsiz_kat ?? 0) >= 10).sort((a, b) => b.bedelsiz_kat - a.bedelsiz_kat);
   if (filtre.tip === "pahali") l = l.filter(h => h.pddd >= PAHALI).sort((a, b) => b.pddd - a.pddd);
+  if (filtre.tip === "dip") {  // sadece yönetici: defterin 5 kat altı + dolar bazında %80+ düşüş
+    const saglam = h => h.fk > 0 && (h.borc_ozkaynak ?? 9) < 1 && !h.yip;
+    l = HISSE.filter(h => !h.banka && h.pddd > 0 && h.pddd <= 0.2 && (h.dusus_usd ?? 0) >= 80)
+      .sort((a, b) => (saglam(b) - saglam(a)) || a.pddd - b.pddd);
+  }
   if (filtre.tip === "takip") { const t = TAKIP || store.get("takip", VARSAYILAN_TAKIP); l = l.filter(h => t.includes(h.kod)); }
-  const chips = [["hepsi","En yüksek puan"],["ucuz","PD/DD < 1"],["nakit","Net nakitli"],["dusen","Zirveden %70+ düşmüş"],["bedelsiz","Bedelsiz potansiyeli"],["pahali","Aşırı pahalılar"],["takip","Takip listem"]]
+  const chips = [["hepsi","En yüksek puan"],["ucuz","PD/DD < 1"],["nakit","Net nakitli"],["dusen","Zirveden %70+ düşmüş"],["bedelsiz","Bedelsiz potansiyeli"],["pahali","Aşırı pahalılar"],["takip","Takip listem"]].concat(UYE_BILGI && UYE_BILGI.yonetici ? [["dip","🔒 Dibe vuranlar"]] : [])
     .map(([k, a]) => `<button class="chip ${filtre.tip === k ? "on" : ""}" data-tip="${k}">${a}</button>`).join("");
   $("#app").innerHTML = `
     <h1>Bugün hangi hisse kaç eder?</h1>
