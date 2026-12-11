@@ -51,3 +51,6 @@ nav{overflow-x:auto;max-width:100%;scrollbar-width:none}nav a{white-space:nowrap
 @media (prefers-reduced-motion:reduce){.bant-ic{animation:none}}
 .s-tag{font-size:13px}.alt{font-size:13px}.satir:focus-visible,.btn:focus-visible,.chip:focus-visible{outline:2px solid var(--sari);outline-offset:2px}
 td b{font-size:inherit}
+.grafik{width:100%;display:block}
+ul.bolunme{list-style:none;padding:0;margin:8px 0 0}
+ul.bolunme li{padding:8px 0;border-top:1px solid #1e293b}

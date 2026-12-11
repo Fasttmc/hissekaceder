@@ -111,14 +111,36 @@ function satir(h) {
     <div class="s-sag"><b>${tl(h.fiyat)}</b>${kac}<br>${h.pddd != null && h.pddd <= 0 ? '<span style="color:#fca5a5">Eksi özkaynak</span>' : "PD/DD " + nf(h.pddd)}</div></a>`;
 }
 
-function grafik(seri) {
+function bolunmeKart(g) {
+  if (!g || !g.length) return "";
+  const satir = [...g].sort((a, b) => b[0] < a[0] ? -1 : 1).map(([t, b, r]) => {
+    const tarih = t.split("-").reverse().join(".");
+    const yeni = 100 * (1 + (b + r) / 100), kat = 1 + b / 100;
+    const tur = b && r ? `%${b} bedelsiz + %${r} bedelli` : b ? `%${b} bedelsiz (ücretsiz hisse)` : `%${r} bedelli (para ödenerek)`;
+    const acik = b && !r ? `100 lotu olanın ${Math.round(yeni)} lotu oldu; fiyat yaklaşık ${kat.toLocaleString("tr-TR", {maximumFractionDigits: 2})}'e bölündü. Toplam değer değişmedi.`
+      : `100 lotu olan, katılırsa ${Math.round(yeni)} lota çıktı; fiyat buna göre düzeltildi.`;
+    return `<li><b>${tarih}</b> · ${tur}<br><small class="alt-baslik">${acik}</small></li>`;
+  }).join("");
+  return `<div class="kart"><h2>Bölünme (sermaye artırımı) geçmişi</h2><p class="alt-baslik">Bölünmede şirket hisse sayısını artırır, fiyat da aynı oranda bölünür. Örneğin 1'e 21 bölünmede eski 100 TL'lik fiyat bölünmeden sonra 4,76 TL görünür; değer kaybı değildir. Grafikteki eski fiyatlar bu yüzden bölünmeye göre düzeltilmiştir.</p><ul class="bolunme">${satir}</ul></div>`;
+}
+
+function grafik(seri, bol) {
   if (!seri || seri.length < 2) return "";
-  const W = 600, H = 190, p = 6, v = seri.map(x => x[1]), mx = Math.max(...v), mi = Math.min(...v);
-  const X = i => p + i * (W - 2 * p) / (v.length - 1), Y = y => H - p - (y - mi) / ((mx - mi) || 1) * (H - 2 * p);
-  const d = v.map((y, i) => (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(y).toFixed(1)).join("");
-  const renk = v[v.length - 1] >= v[0] ? "#22c55e" : "#ef4444";
-  return `<svg class="grafik" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${d} L${X(v.length - 1)} ${H} L${X(0)} ${H}Z" fill="${renk}" opacity=".12"/><path d="${d}" fill="none" stroke="${renk}" stroke-width="2"/></svg>
-    <div class="bar-l"><span>${esc(seri[0][0])}</span><span>5 yılın zirvesi ${tl(mx)} · dibi ${tl(mi)}</span><span>${esc(seri[seri.length - 1][0])}</span></div>`;
+  const W = 640, H = 260, L = 52, R = 14, T = 22, B = 26, v = seri.map(x => x[1]);
+  const mx = Math.max(...v), mi = Math.min(...v), imx = v.indexOf(mx), imi = v.indexOf(mi), son = v[v.length - 1];
+  const X = i => L + i * (W - L - R) / (v.length - 1), Y = y => T + (mx - y) / ((mx - mi) || 1) * (H - T - B);
+  const renk = son >= v[0] ? "#22c55e" : "#ef4444";
+  const d = v.map((y, i) => `${i ? "L" : "M"}${X(i).toFixed(1)} ${Y(y).toFixed(1)}`).join(" ");
+  const f = n => n >= 100 ? n.toFixed(0) : n >= 10 ? n.toFixed(1) : n.toFixed(2);
+  let g = "";
+  for (let k = 0; k <= 4; k++) { const y = mi + (mx - mi) * k / 4; g += `<line x1="${L}" x2="${W - R}" y1="${Y(y)}" y2="${Y(y)}" stroke="#334155" stroke-width=".6"/><text x="${L - 6}" y="${Y(y) + 4}" text-anchor="end" font-size="11" fill="#94a3b8">${f(y)}</text>`; }
+  let yil = "";
+  seri.forEach((x, i) => { if (i && x[0].slice(0, 4) !== seri[i - 1][0].slice(0, 4)) yil += `<line x1="${X(i)}" x2="${X(i)}" y1="${T}" y2="${H - B}" stroke="#1e293b"/><text x="${X(i)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#94a3b8">${x[0].slice(0, 4)}</text>`; });
+  let bl = "";
+  (bol || []).forEach(([t, k]) => { const i = seri.findIndex(x => x[0] >= t); if (i > 0) bl += `<line x1="${X(i)}" x2="${X(i)}" y1="${T}" y2="${H - B}" stroke="#f59e0b" stroke-dasharray="4 3"/><text x="${X(i) + 4}" y="${T + 10}" font-size="11" fill="#f59e0b">Bölünme 1:${k}</text>`; });
+  const nokta = (i, y, et, renk2) => { const sag = i > v.length * 0.7; return `<circle cx="${X(i)}" cy="${Y(y)}" r="4" fill="${renk2}"/><text x="${X(i) + (sag ? -7 : 7)}" y="${Y(y) + (y === mx ? -6 : y === mi ? 14 : 4)}" text-anchor="${sag ? "end" : "start"}" font-size="12" font-weight="700" fill="${renk2}">${et}</text>`; };
+  return `<svg class="grafik" viewBox="0 0 ${W} ${H}" style="height:auto">${g}${yil}${bl}<path d="${d} L${X(v.length - 1)} ${H - B} L${X(0)} ${H - B}Z" fill="${renk}" opacity=".12"/><path d="${d}" fill="none" stroke="${renk}" stroke-width="2"/>${nokta(imx, mx, `Zirve ${f(mx)} ₺ (${seri[imx][0].slice(0, 7)})`, "#22c55e")}${nokta(imi, mi, `Dip ${f(mi)} ₺ (${seri[imi][0].slice(0, 7)})`, "#ef4444")}${imi !== v.length - 1 ? nokta(v.length - 1, son, `Şimdi ${f(son)} ₺`, "#f8fafc") : ""}</svg>
+    <div class="bar-l"><span>Zirveden düşüş: %${(100 * (1 - son / mx)).toFixed(0)}</span><span>Dipten yükseliş: %${(100 * (son / mi - 1)).toFixed(0)}</span>${(bol || []).length ? "<span>Fiyatlar bölünmeye göre düzeltildi</span>" : ""}</div>`;
 }
 
 async function detay(kod) {
@@ -148,7 +170,7 @@ async function detay(kod) {
       ${(h.riskler || []).length ? `<div class="etiket risk">${h.riskler.map(t => `<span>⚠ ${esc(t)}</span>`).join("")}</div>` : ""}
     </div>
     <div class="arac"><button class="btn" id="takip">${takipte ? "✓ Takip listemde" : "+ Takip listeme ekle"}</button><a class="btn ikincil" href="#/portfoy?kod=${esc(kod)}">Portföyüme ekle</a></div>
-    <h2>Son 5 yıl (haftalık kapanış)</h2>${grafik(h.seri) || '<p class="alt-baslik">Fiyat geçmişi yok.</p>'}
+    <h2>Son 5 yıl (haftalık kapanış)</h2>${grafik(h.seri, h.bolunme) || '<p class="alt-baslik">Fiyat geçmişi yok.</p>'}${bolunmeKart(h.bolunme_gecmis)}
     <div class="kartlar">
       <div class="kart"><small>Piyasa değeri</small><b>${mn(h.pd_mn)}</b></div>
       <div class="kart"><small>PD/DD</small><b>${h.pddd != null && h.pddd <= 0 ? "Eksi özkaynak" : nf(h.pddd)}</b></div>

@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import os
 import sys
 import time
 import traceback
@@ -164,13 +165,68 @@ def usd_series():
         return None
 
 
+BOL_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cache", "bolunme")
+
+
+def bolunmeler(sym: str) -> list:
+    """İş Yatırım sermaye artırımı geçmişi (7 gün önbellek): [[tarih, bedelsiz%, bedelli%], ...]"""
+    os.makedirs(BOL_DIR, exist_ok=True)
+    yol = os.path.join(BOL_DIR, f"{sym}.json")
+    try:
+        c = json.load(open(yol))
+        if (dt.date.today() - dt.date.fromisoformat(c["tarih"])).days < 7:
+            return c["liste"]
+    except Exception:
+        pass
+    liste = []
+    for _ in range(2):
+        try:
+            df = bp.Ticker(sym).splits
+            for d, r in (df.iterrows() if df is not None else []):
+                b = float(r.get("BonusFromCapital") or 0) + float(r.get("BonusFromDividend") or 0)
+                rb = float(r.get("RightsIssue") or 0)
+                if b > 0 or rb > 0:
+                    liste.append([pd.Timestamp(d).strftime("%Y-%m-%d"), b, rb])
+            json.dump({"tarih": dt.date.today().isoformat(), "liste": liste}, open(yol, "w"))
+            return liste
+        except Exception:
+            time.sleep(1)
+    return liste
+
+
+def bolunme_duzelt(close: pd.Series, liste: list):
+    """Bölünmeden önceki fiyatları teorik bölünme oranına böler. Seri zaten düzeltilmişse (tarihte sıçrama yoksa) dokunmaz."""
+    close = close.copy()
+    idx = pd.to_datetime(close.index).tz_localize(None).normalize()
+    olaylar = []
+    for d, b, rb in liste:
+        t = pd.Timestamp(d)
+        once, sonra = close[idx < t], close[idx >= t]
+        if once.empty or sonra.empty:
+            continue
+        p = float(once.iloc[-1])
+        teorik = (p + rb / 100 * 1.0) / (1 + (b + rb) / 100)
+        k = p / teorik
+        if k < 1.05:
+            continue
+        sicrama = p / float(sonra.iloc[0])
+        if sicrama > 1 + (k - 1) * 0.5:  # fiyatta bölünme kadar düşüş var: düzeltilmemiş
+            close[idx < t] = close[idx < t] / k
+            olaylar.append([d, round(k, 2)])
+    return close, olaylar
+
+
 def history(sym: str, usd):
     h = bp.Ticker(sym).history(period="5y", interval="1wk")
     if h is None or h.empty:
         return None
     close = h["Close"].dropna()
+    gecmis = bolunmeler(sym)
+    close, bol = bolunme_duzelt(close, gecmis)
     out = {"seri": [[d.strftime("%Y-%m-%d"), round(float(v), 4)] for d, v in close.items()]}
     last = float(close.iloc[-1])
+    out["bolunme"] = bol
+    out["bolunme_gecmis"] = gecmis
     out["zirve"] = float(close.max())
     out["dusus"] = round((1 - last / out["zirve"]) * 100, 1) if out["zirve"] else None
     if usd is not None:
