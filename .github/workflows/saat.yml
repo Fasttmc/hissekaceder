@@ -6,6 +6,7 @@ on:
   schedule:
     - cron: "7 */2 * * *"
 permissions: {actions: write}
+concurrency: {group: saat, cancel-in-progress: false}
 jobs:
   saat:
     runs-on: ubuntu-latest
@@ -14,14 +15,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       R: ${{ github.repository }}
     steps:
-      - name: Başka saat çalışıyorsa çık
-        id: kontrol
-        run: |
-          sleep 90
-          n=$(gh api "repos/$R/actions/workflows/saat.yml/runs?status=in_progress" -q '.total_count')
-          if [ "$n" -gt 1 ]; then echo "zaten çalışıyor"; echo "cik=1" >> $GITHUB_OUTPUT; fi
       - name: Döngü
-        if: steps.kontrol.outputs.cik != '1'
         run: |
           bas=$(date +%s)
           while [ $(( $(date +%s) - bas )) -lt 19800 ]; do
@@ -35,5 +29,5 @@ jobs:
             sleep 1800
           done
       - name: Kendini yeniden başlat
-        if: always() && steps.kontrol.outputs.cik != '1'
+        if: always()
         run: gh api -X POST "repos/$R/actions/workflows/saat.yml/dispatches" -f ref=main

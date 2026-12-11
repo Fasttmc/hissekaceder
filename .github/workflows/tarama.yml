@@ -26,7 +26,7 @@ jobs:
           git config user.name "hke-robot"; git config user.email "robot@hissekaceder.com"
           git add site/data site/hisse site/hisseler site/gizlilik site/sartlar site/iade site/iletisim site/sitemap.xml site/robots.txt site/video pipeline/cache
           git commit -m "Günlük tarama $(date -u +%F)" || exit 0
-          git pull --rebase && git push
+          for i in 1 2 3 4 5; do git pull --rebase -X theirs -q && git push -q && break; git rebase --abort 2>/dev/null; sleep $((i*7)); done
       - uses: actions/upload-pages-artifact@v3
         with: {path: site}
       - uses: actions/deploy-pages@v4
