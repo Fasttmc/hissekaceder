@@ -114,13 +114,49 @@ def yip_list() -> set[str]:
     return s
 
 
+CEYREK_SATIR = {"satis": "Satış Gelirleri", "brut": "Ticari Faaliyetlerden Brüt Kar (Zarar)",
+                "faaliyet": "Net Faaliyet Kar/Zararı", "net": "Dönem Net Kar/Zararı",
+                "isl_nakit": "İşletme Faaliyetlerinden Kaynaklanan Net Nakit"}
+
+
+def ceyreklik(df) -> dict | None:
+    """İş Yatırım mali tablosu yıl içi kümülatiftir (Q3 = 9 ay). Tek tek çeyreklere çevirir.
+    Dönüş: {donem:[yeni→eski], <alan>:[tek çeyrek], <alan>_kum: son dönemin yıl içi toplamı}"""
+    if df is None or df.empty:
+        return None
+    cols = [str(c) for c in df.columns][:6]
+    ad = {str(i).strip(): i for i in reversed(list(df.index))}  # aynı ad varsa ilkini al
+    out = {"donem": cols}
+    for k, satir in CEYREK_SATIR.items():
+        i = ad.get(satir)
+        if i is None:
+            continue
+        v = df.loc[i]
+        v = v.iloc[0] if getattr(v, "ndim", 1) > 1 else v
+        kum = [_num(x) for x in list(v)[:6]]
+        tek = []
+        for j, c in enumerate(cols):
+            yil, q = c[:4], c[-1]
+            if kum[j] is None:
+                tek.append(None)
+            elif q == "1":
+                tek.append(kum[j])
+            elif j + 1 < len(cols) and cols[j + 1][:4] == yil and kum[j + 1] is not None:
+                tek.append(kum[j] - kum[j + 1])
+            else:
+                tek.append(None)
+        out[k] = tek
+        out[k + "_kum"] = kum[0]
+    return out
+
+
 def financials(sym: str, refresh: bool) -> dict | None:
     CACHE.mkdir(parents=True, exist_ok=True)
     f = CACHE / f"{sym}.json"
     if f.exists() and not refresh:
         c = json.loads(f.read_text(encoding="utf-8"))
         age = (dt.date.today() - dt.date.fromisoformat(c["tarih"])).days
-        if age < FIN_MAX_AGE_DAYS and (c.get("pazar") or KAP_BUTCE[0] <= 0):
+        if age < FIN_MAX_AGE_DAYS and (c.get("pazar") or KAP_BUTCE[0] <= 0) and ("ceyrek" in c or c.get("banka")):
             return c
     t = bp.Ticker(sym)
     banka = False
@@ -140,6 +176,11 @@ def financials(sym: str, refresh: bool) -> dict | None:
     rows = [(str(i), _num(v)) for i, v in df[col].items()]
     bm = balance_metrics(rows) if not banka else {"equity": None}
     res = {"tarih": dt.date.today().isoformat(), "donem": str(col), "banka": banka, "bilanco": bm}
+    if not banka:
+        try:
+            res["ceyrek"] = ceyreklik(t.get_income_stmt(quarterly=True))
+        except Exception:
+            res["ceyrek"] = None
     old = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
     izin = False
     if old.get("pazar"):
@@ -262,6 +303,15 @@ def process(sym: str, base: dict, usd, refresh: bool, yip: set[str]) -> dict:
         s["banka"] = fin.get("banka", False)
         s["donem"] = fin.get("donem")
         s["bilanco"] = fin["bilanco"]
+        cy = fin.get("ceyrek")
+        if cy:
+            s["ceyrek"] = cy
+            s["ytd_net"], s["ytd_brut"], s["ytd_isl_nakit"] = cy.get("net_kum"), cy.get("brut_kum"), cy.get("isl_nakit_kum")
+            n, st = cy.get("net") or [], cy.get("satis") or []
+            if len(n) >= 2 and n[0] is not None and n[1] is not None:
+                iyilesme = n[0] > n[1] and (n[0] > 0 or n[0] > n[1] * 0.5)
+                satis_ok = not (len(st) >= 2 and st[0] and st[1]) or st[0] >= st[1] * 0.9
+                s["toparlanma"] = bool(iyilesme and satis_ok and (cy.get("brut") or [0])[0] and cy["brut"][0] > 0)
         if fin.get("sektor"):
             s["sektor"] = tr_title(fin["sektor"])
         if fin.get("pazar"):
@@ -293,7 +343,8 @@ def process(sym: str, base: dict, usd, refresh: bool, yip: set[str]) -> dict:
 
 def compact(s: dict) -> dict:
     keys = ["kod", "ad", "sektor", "pazar", "fiyat", "pd_mn", "pddd", "fk", "roe", "dusus", "dusus_usd",
-            "borc_ozkaynak", "bedelsiz_kat", "yip", "banka", "puan", "not", "etiketler", "riskler"]
+            "borc_ozkaynak", "bedelsiz_kat", "yip", "banka", "puan", "not", "etiketler", "riskler",
+            "toparlanma", "ytd_net"]
     o = {k: s.get(k) for k in keys}
     hb = s.get("hisse_basi") or {}
     o["defter"] = hb.get("defter")

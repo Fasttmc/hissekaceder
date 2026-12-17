@@ -134,6 +134,15 @@ def opportunity(s: dict) -> dict:
         h += 8
     else:
         uyari.append("Son 12 ayda zarar ediyor")
+    if s.get("ytd_net") is not None and s["ytd_net"] < 0 and pe is not None and pe > 0:
+        h -= 8
+        uyari.append("Bu yıl (son bilanço dönemi) zarar ediyor; son 12 ay kârı eski bir dönemden geliyor")
+    if s.get("ytd_brut") is not None and s["ytd_brut"] < 0:
+        uyari.append("Brüt zarar: ürününü maliyetinin altında satıyor")
+    if s.get("ytd_isl_nakit") is not None and s["ytd_isl_nakit"] < 0:
+        uyari.append("Esas faaliyetinden nakit üretemiyor (işletme nakit akışı eksi)")
+    if s.get("toparlanma"):
+        tags.append("Toparlanma işareti: son çeyrek bir öncekinden daha iyi")
     nn = ps.get("net_nakit")
     if nn is not None and nn > 0:
         h += 8

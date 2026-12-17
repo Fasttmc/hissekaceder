@@ -90,8 +90,12 @@ function liste() {
     l = HISSE.filter(h => !h.banka && !h.yip && h.fk > 0 && (h.borc_ozkaynak ?? 9) < 1 && h.pddd > 0 && h.pddd <= 0.6
       && (h.dusus_usd ?? 0) >= 60 && (h.bedelsiz_kat ?? 0) >= 50).sort((a, b) => b.bedelsiz_kat - a.bedelsiz_kat);
   }
+  if (filtre.tip === "radar") {  // sadece yönetici: dipte + son çeyrek iyileşiyor
+    l = HISSE.filter(h => h.toparlanma && !h.banka && !h.yip && h.pddd > 0 && h.pddd < 1
+      && (h.dusus_usd ?? 0) >= 70 && (h.borc_ozkaynak ?? 9) < 1.5).sort((a, b) => b.dusus_usd - a.dusus_usd);
+  }
   if (filtre.tip === "takip") { const t = TAKIP || store.get("takip", VARSAYILAN_TAKIP); l = l.filter(h => t.includes(h.kod)); }
-  const chips = [["hepsi","En yüksek puan"],["ucuz","PD/DD < 1"],["nakit","Net nakitli"],["dusen","Zirveden %70+ düşmüş"],["bedelsiz","Bedelsiz potansiyeli"],["pahali","Aşırı pahalılar"],["takip","Takip listem"]].concat(UYE_BILGI && UYE_BILGI.yonetici ? [["dip","🔒 Dibe vuranlar"],["dipbed","🔒 Dip + bedelsiz"]] : [])
+  const chips = [["hepsi","En yüksek puan"],["ucuz","PD/DD < 1"],["nakit","Net nakitli"],["dusen","Zirveden %70+ düşmüş"],["bedelsiz","Bedelsiz potansiyeli"],["pahali","Aşırı pahalılar"],["takip","Takip listem"]].concat(UYE_BILGI && UYE_BILGI.yonetici ? [["dip","🔒 Dibe vuranlar"],["dipbed","🔒 Dip + bedelsiz"],["radar","🔒 Toparlanma radarı"]] : [])
     .map(([k, a]) => `<button class="chip ${filtre.tip === k ? "on" : ""}" data-tip="${k}">${a}</button>`).join("");
   $("#app").innerHTML = `
     <h1>Bugün hangi hisse kaç eder?</h1>
@@ -113,6 +117,19 @@ function satir(h) {
     <div class="s-ad"><b>${esc(h.kod)}</b>${h.yip ? '<span class="rozet">YİP</span>' : ""}${h.banka ? '<span class="rozet" style="background:#1e3a5f;color:#93c5fd">Banka</span>' : ""}${h.pddd >= PAHALI ? '<span class="rozet" style="background:#4a2a12;color:#fdba74">Pahalı</span>' : ""}<span>${esc(h.ad)}</span>
       <div class="s-tag">${esc(h.pddd >= PAHALI ? `Defter değerinin ${nf(h.pddd, 1)} katı fiyatlanıyor` : (h.etiketler || [])[0] || (h.riskler || [])[0] || "")}</div></div>
     <div class="s-sag"><b>${tl(h.fiyat)}</b>${kac}<br>${h.pddd != null && h.pddd <= 0 ? '<span style="color:#fca5a5">Eksi özkaynak</span>' : "PD/DD " + nf(h.pddd)}</div></a>`;
+}
+
+function ceyrekKart(c) {
+  if (!c || !c.donem) return "";
+  const idx = c.donem.map((_, i) => i).filter(i => ["satis", "brut", "net"].some(k => c[k] && c[k][i] != null));
+  if (!idx.length) return "";
+  const mn = v => v == null ? "–" : `<span style="color:${v < 0 ? "#ef4444" : "inherit"}">${Math.round(v / 1e6).toLocaleString("tr-TR")}</span>`;
+  const ad = d => d.slice(0, 4) + " " + d.slice(-1) + ". çeyrek";
+  const satir = (et, k) => c[k] ? `<tr><td>${et}</td>${idx.map(i => `<td>${mn(c[k][i])}</td>`).join("")}</tr>` : "";
+  return `<div class="kart"><h2>Son çeyrekler (tek tek, milyon TL)</h2>
+    <div style="overflow-x:auto"><table><tr><th></th>${idx.map(i => `<th>${ad(c.donem[i])}</th>`).join("")}</tr>
+    ${satir("Satışlar", "satis")}${satir("Brüt kâr", "brut")}${satir("Net kâr", "net")}${satir("İşletme nakit akışı", "isl_nakit")}</table></div>
+    <p class="alt-baslik">Kırmızı rakamlar zarar. Son çeyreğin bir öncekinden iyi olması toparlanma işaretidir.</p></div>`;
 }
 
 function bolunmeKart(g) {
@@ -174,7 +191,7 @@ async function detay(kod) {
       ${(h.riskler || []).length ? `<div class="etiket risk">${h.riskler.map(t => `<span>⚠ ${esc(t)}</span>`).join("")}</div>` : ""}
     </div>
     <div class="arac"><button class="btn" id="takip">${takipte ? "✓ Takip listemde" : "+ Takip listeme ekle"}</button><a class="btn ikincil" href="#/portfoy?kod=${esc(kod)}">Portföyüme ekle</a></div>
-    <h2>Son 5 yıl (haftalık kapanış)</h2>${grafik(h.seri, h.bolunme) || '<p class="alt-baslik">Fiyat geçmişi yok.</p>'}${bolunmeKart(h.bolunme_gecmis)}
+    <h2>Son 5 yıl (haftalık kapanış)</h2>${grafik(h.seri, h.bolunme) || '<p class="alt-baslik">Fiyat geçmişi yok.</p>'}${ceyrekKart(h.ceyrek)}${bolunmeKart(h.bolunme_gecmis)}
     <div class="kartlar">
       <div class="kart"><small>Piyasa değeri</small><b>${mn(h.pd_mn)}</b></div>
       <div class="kart"><small>PD/DD</small><b>${h.pddd != null && h.pddd <= 0 ? "Eksi özkaynak" : nf(h.pddd)}</b></div>
