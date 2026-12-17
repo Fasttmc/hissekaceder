@@ -266,7 +266,8 @@ def process(sym: str, base: dict, usd, refresh: bool, yip: set[str]) -> dict:
             s["sektor"] = tr_title(fin["sektor"])
         if fin.get("pazar"):
             s["pazar"] = tr_title(fin["pazar"])
-            if "IZLEME" in fin["pazar"].upper().replace("İ", "I"):
+            pz = fin["pazar"].upper().replace("İ", "I").replace("Ö", "O")
+            if "IZLEME" in pz or "ONCESI" in pz or "GOZALTI" in pz:  # YİP, Piyasa Öncesi İşlem Platformu, Gözaltı: yüksek risk
                 s["yip"] = True
     try:
         hi = history(sym, usd)
