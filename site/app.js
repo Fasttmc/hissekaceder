@@ -91,7 +91,7 @@ function liste() {
       && (h.dusus_usd ?? 0) >= 60 && (h.bedelsiz_kat ?? 0) >= 50).sort((a, b) => b.bedelsiz_kat - a.bedelsiz_kat);
   }
   if (filtre.tip === "radar") {  // sadece yönetici: dipte + son çeyrek iyileşiyor
-    l = HISSE.filter(h => h.toparlanma && !h.banka && !h.yip && h.pddd > 0 && h.pddd < 1
+    l = HISSE.filter(h => h.toparlanma && !(h.riskler || []).length && !h.banka && !h.yip && h.pddd > 0 && h.pddd < 1
       && (h.dusus_usd ?? 0) >= 70 && (h.borc_ozkaynak ?? 9) < 1.5).sort((a, b) => b.dusus_usd - a.dusus_usd);
   }
   if (filtre.tip === "takip") { const t = TAKIP || store.get("takip", VARSAYILAN_TAKIP); l = l.filter(h => t.includes(h.kod)); }
