@@ -16,6 +16,7 @@ jobs:
     timeout-minutes: 30
     env:
       TORUNLAR_ANAHTAR: ${{ secrets.TORUNLAR_ANAHTAR }}
+      TEST: ${{ github.event_name == 'push' && '1' || '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

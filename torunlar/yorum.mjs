@@ -18,6 +18,7 @@ async function uret(metin) {
   return o.cevapla && o.cevap && !/https?:|www\./i.test(o.cevap) ? o.cevap.slice(0, 400) : null;
 }
 let say = 0;
+if (process.env.TEST) console.log('TEST Gemini:', await uret('Çok güzel olmuş, radyoyu bisikletle takas edin!').catch((e) => 'HATA ' + e.message));
 async function isle(yer, id, metin, gonder) {
   const k = yer + ':' + id; if (cev[k] || !metin?.trim() || say >= 40) return;
   try { const c = await uret(metin); if (c) { await gonder(c); say++; } cev[k] = c ? 'evet' : 'atla'; kaydet();
