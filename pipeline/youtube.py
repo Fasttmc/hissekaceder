@@ -14,7 +14,7 @@ def istek(url, data=None, headers=None, method=None):
 
 
 def main():
-    cid, sec, ref = (os.environ.get(k) for k in ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN"))
+    cid, sec, ref = ((os.environ.get(k) or "").strip().split()[-1] if (os.environ.get(k) or "").strip() else "" for k in ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN"))
     if not (cid and sec and ref):
         print("YouTube anahtarları yok, atlanıyor."); return
     mp4, txt = os.path.join(VID, "gunun5.mp4"), os.path.join(VID, "gunun5.txt")
