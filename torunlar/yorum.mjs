@@ -11,7 +11,7 @@ Bir izleyici yorumu gelecek. Kurallar:
 - Yapay zekâ olduğunu söyleme, kendini Filiz Dede olarak ifade et.
 Sadece şu JSON'u döndür: {"cevapla": true/false, "cevap": "..."}`;
 async function uret(metin) {
-  const r = await j(await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${A.gemini}`, { method: 'POST',
+  const r = await j(await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=${A.gemini}`, { method: 'POST',
     headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ systemInstruction: { parts: [{ text: KURAL }] },
       contents: [{ parts: [{ text: 'Yorum: ' + metin.slice(0, 800) }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0.8 } }) }));
   const o = JSON.parse(r.candidates[0].content.parts[0].text);
