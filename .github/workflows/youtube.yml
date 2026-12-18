@@ -23,6 +23,6 @@ jobs:
       - name: Kaydet
         run: |
           git config user.name "hke-robot"; git config user.email "robot@hissekaceder.com"
-          git add site/data/youtube-son.txt site/data/youtube-hata.txt 2>/dev/null
+          git add -A site/data
           git commit -m "YouTube yükleme kaydı" || exit 0
           for i in 1 2 3 4 5; do git pull --rebase -X theirs -q && git push -q && break; git rebase --abort 2>/dev/null; sleep $((i*7)); done

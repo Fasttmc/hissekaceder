@@ -1,7 +1,7 @@
 name: Hoca'nın Torunları
 on:
   schedule:
-    - cron: "0 2 * * *"     # 21:00 ABD Doğu — bölüm yükleme
+    - cron: "15 17 * * *"   # yedek: Türkiye 20:15 bölüm yükleme (asıl tetik saat.yml, 19:00 sonrası)
     - cron: "41 */2 * * *"  # 2 saatte bir — yorum cevaplama
   push:
     paths: [torunlar/tetik.txt]
@@ -24,13 +24,13 @@ jobs:
       - name: Çalıştır
         run: |
           IS="${{ github.event.inputs.is }}"
-          if [ -z "$IS" ]; then [ "${{ github.event.schedule }}" = "0 2 * * *" ] && IS=yukle || IS=yorum; fi
+          if [ -z "$IS" ]; then [ "${{ github.event.schedule }}" = "15 17 * * *" ] && IS=yukle || IS=yorum; fi
           node torunlar/$IS.mjs 2>&1 | tee /tmp/cikti.txt
           echo "$(date -u +%FT%H:%MZ) $IS: $(tail -3 /tmp/cikti.txt | tr '\n' ' ')" > torunlar/son.txt
       - name: Kaydet
         if: always()
         run: |
           git config user.name "torunlar-robot"; git config user.email "robot@hissekaceder.com"
-          git add torunlar/durum.json torunlar/son.txt
+          git add torunlar/durum.json torunlar/son.txt torunlar/son-yukle.txt 2>/dev/null; git add torunlar/durum.json torunlar/son.txt
           git commit -m "Torunlar durum $(date -u +%H:%M)" || exit 0
           for i in 1 2 3 4 5; do git pull --rebase -X theirs -q && git push -q && break; git rebase --abort 2>/dev/null; sleep $((i*7)); done

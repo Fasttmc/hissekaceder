@@ -1,5 +1,6 @@
 // Günde 1 bölüm: YouTube Shorts + Instagram Reels + Facebook Reels
 import fs from 'node:fs'; import path from 'node:path';
+fs.writeFileSync(new URL('./son-yukle.txt', import.meta.url), new Date().toISOString().slice(0, 10) + '\n');
 import { A, durum, kaydet, G, bekle, j, ytToken } from './ortak.mjs';
 const KL = new URL('./bolumler/', import.meta.url).pathname;
 const sira = fs.readdirSync(KL).filter((d) => /^\d+/.test(d) && fs.existsSync(path.join(KL, d, 'video.mp4'))).sort();

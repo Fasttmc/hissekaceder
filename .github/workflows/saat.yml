@@ -26,6 +26,12 @@ jobs:
               var=$(gh api "repos/$R/actions/workflows/tarama.yml/runs?created=>=${bugun}T15:30:00Z" -q '.total_count')
               if [ "$var" = "0" ]; then gh api -X POST "repos/$R/actions/workflows/tarama.yml/dispatches" -f ref=main && echo "tarama başlatıldı"; fi
             fi
+            # Hoca'nın Torunları: her turda yorum; Türkiye 19:00'dan (16:00 UTC) sonra günde 1 bölüm
+            if [ $(( $(date +%s) / 1800 % 4 )) = 0 ]; then gh api -X POST "repos/$R/actions/workflows/torunlar.yml/dispatches" -f ref=main -f inputs[is]=yorum || true; fi
+            if [ "$dk" -ge 960 ]; then
+              son=$(gh api "repos/$R/contents/torunlar/son-yukle.txt" -q .content 2>/dev/null | base64 -d 2>/dev/null | head -c 10)
+              if [ "$son" != "$(date -u +%F)" ]; then gh api -X POST "repos/$R/actions/workflows/torunlar.yml/dispatches" -f ref=main -f inputs[is]=yukle && echo "torunlar yükleme başlatıldı"; fi
+            fi
             sleep 1800
           done
       - name: Kendini yeniden başlat
