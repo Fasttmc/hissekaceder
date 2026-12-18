@@ -126,7 +126,13 @@ def main():
     sahneler = [("g", 3.0)] + [(x, 3.2) for x in hs] + [("k", 3.5)]
     sure = sum(s for _, s in sahneler)
     wav = os.path.join(CIKTI, "_m.wav")
-    muzik(wav, sure)
+    sabit = os.path.join(KOK, "pipeline", "muzik.mp3")
+    if os.path.exists(sabit):  # sabit fon müziği: döngü, kısık ses, sonda yavaşça kısılır
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-stream_loop", "-1", "-i", sabit, "-t", str(sure),
+                        "-af", f"volume=0.35,afade=t=in:d=0.5,afade=t=out:st={max(0, sure - 1.5)}:d=1.5",
+                        "-ar", "44100", "-ac", "1", wav], check=True)
+    else:
+        muzik(wav, sure)
     mp4 = os.path.join(CIKTI, "gunun5.mp4")
     p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
                           "-i", wav, "-c:v", "libx264", "-preset", "veryfast", "-crf", "26", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "96k",
