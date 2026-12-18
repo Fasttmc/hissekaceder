@@ -3,6 +3,8 @@ on:
   schedule:
     - cron: "0 2 * * *"     # 21:00 ABD Doğu — bölüm yükleme
     - cron: "41 */2 * * *"  # 2 saatte bir — yorum cevaplama
+  push:
+    paths: [torunlar/tetik.txt]
   workflow_dispatch:
     inputs:
       is: {description: "yukle veya yorum", default: yorum}

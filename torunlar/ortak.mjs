@@ -1,5 +1,6 @@
 import fs from 'node:fs';
-export const A = JSON.parse(process.env.TORUNLAR_ANAHTAR || '{}');
+const ham = process.env.TORUNLAR_ANAHTAR || '{}';
+export const A = JSON.parse(ham.slice(ham.indexOf('{'), ham.lastIndexOf('}') + 1));
 export const DURUM_F = new URL('./durum.json', import.meta.url);
 export const durum = JSON.parse(fs.readFileSync(DURUM_F, 'utf8'));
 export const kaydet = () => fs.writeFileSync(DURUM_F, JSON.stringify(durum, null, 2));
