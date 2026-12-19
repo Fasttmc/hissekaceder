@@ -31,6 +31,6 @@ jobs:
         if: always()
         run: |
           git config user.name "torunlar-robot"; git config user.email "robot@hissekaceder.com"
-          git add torunlar/durum.json torunlar/son.txt torunlar/son-yukle.txt 2>/dev/null; git add torunlar/durum.json torunlar/son.txt
+          git add -A torunlar
           git commit -m "Torunlar durum $(date -u +%H:%M)" || exit 0
           for i in 1 2 3 4 5; do git pull --rebase -X theirs -q && git push -q && break; git rebase --abort 2>/dev/null; sleep $((i*7)); done
