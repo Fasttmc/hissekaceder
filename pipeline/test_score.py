@@ -23,7 +23,7 @@ def test_balance_and_per_share():
 def test_cheap_healthy_beats_broken():
     bm = balance_metrics(ROWS)
     good = opportunity({"fiyat": 2, "pddd": 0.27, "fk": 5, "dusus_usd": 90, "bilanco": bm,
-                        "hisse_basi": per_share(bm, 100), "borc_ozkaynak": 0.34, "pddd_tarihsel": 1})
+                        "hisse_basi": per_share(bm, 100), "borc_ozkaynak": 0.34, "pddd_tarihsel": 0.5})
     bad = opportunity({"fiyat": 2, "pddd": -1, "fk": -3, "dusus": 90, "bilanco": {"equity": -5},
                        "hisse_basi": {}, "borc_ozkaynak": None, "yip": True, "pddd_tarihsel": 1})
     assert good["puan"] >= 90 and good["not"] == "A"

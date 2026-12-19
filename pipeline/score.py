@@ -169,6 +169,10 @@ def opportunity(s: dict) -> dict:
     if s.get("yip"):
         score *= 0.5
         risk.append("Yakın İzleme Pazarı'nda (yüksek risk)")
+    # Her risk uyarısı puanı düşürür; uyarısı olan hisse A notu alamaz (en fazla 74 = B)
+    if risk:
+        score *= 0.85 ** len(risk)
+        score = min(score, 74)
     score = round(max(0, min(100, score)))
     grade = "A" if score >= 75 else "B" if score >= 60 else "C" if score >= 45 else "D" if score >= 30 else "F"
     return {"puan": score, "not": grade, "deger": round(value), "dusus_p": round(drop),
