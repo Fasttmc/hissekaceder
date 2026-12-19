@@ -95,6 +95,8 @@ def opportunity(s: dict) -> dict:
     price = s.get("fiyat")
     pb = s.get("pddd")
     ps = s.get("hisse_basi") or {}
+    if s.get("finans"):  # aracı kurum/faktoring/sigorta: kasadaki nakdin bir kısmı müşteri parası
+        ps = {k: v for k, v in ps.items() if k not in ("ncav", "net_nakit")}
 
     # --- Değer (45) ---
     v = 0.0
@@ -143,6 +145,11 @@ def opportunity(s: dict) -> dict:
         uyari.append("Esas faaliyetinden nakit üretemiyor (işletme nakit akışı eksi)")
     if s.get("toparlanma"):
         tags.append("Toparlanma işareti: son çeyrek bir öncekinden daha iyi")
+    ha = s.get("halka_aciklik")
+    if ha is not None and 0 < ha < 15:
+        uyari.append(f"Halka açıklık düşük (%{round(ha)}): işlem hacmi az, alıp satması zor olabilir")
+    if s.get("finans"):
+        tags.append("Finans şirketi: nakit ve dönen varlık rakamları müşteri parası içerebilir")
     nn = ps.get("net_nakit")
     if nn is not None and nn > 0:
         h += 8

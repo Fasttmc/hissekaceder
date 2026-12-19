@@ -301,6 +301,8 @@ def process(sym: str, base: dict, usd, refresh: bool, yip: set[str]) -> dict:
         s["hata_bilanco"] = str(e)[:120]
     if fin:
         s["banka"] = fin.get("banka", False)
+        ad_u = (s.get("ad") or "").upper().replace("İ", "I")
+        s["finans"] = bool(not s["banka"] and any(k in ad_u for k in ("MENKUL", "FAKTORING", "FINANSAL KIRALAMA", "SIGORTA", "EMEKLILIK", "VARLIK YONETIM")))
         s["donem"] = fin.get("donem")
         s["bilanco"] = fin["bilanco"]
         cy = fin.get("ceyrek")
@@ -344,7 +346,7 @@ def process(sym: str, base: dict, usd, refresh: bool, yip: set[str]) -> dict:
 def compact(s: dict) -> dict:
     keys = ["kod", "ad", "sektor", "pazar", "fiyat", "pd_mn", "pddd", "fk", "roe", "dusus", "dusus_usd",
             "borc_ozkaynak", "bedelsiz_kat", "yip", "banka", "puan", "not", "etiketler", "riskler",
-            "toparlanma", "ytd_net"]
+            "toparlanma", "ytd_net", "finans", "halka_aciklik"]
     o = {k: s.get(k) for k in keys}
     hb = s.get("hisse_basi") or {}
     o["defter"] = hb.get("defter")
