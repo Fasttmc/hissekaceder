@@ -150,13 +150,36 @@ def ceyreklik(df) -> dict | None:
     return out
 
 
+BORC_PAZAR = ("KESIN ALIM", "BORCLANMA", "YAPILANDIRILMIS", "TAHVIL")
+
+
+def _borc_pazari(m) -> bool:
+    u = (m or "").upper().replace("İ", "I").replace("Ç", "C").replace("Ş", "S").replace("Ğ", "G").replace("Ü", "U").replace("Ö", "O")
+    return any(k in u for k in BORC_PAZAR)
+
+
+def kap_detay(sym: str) -> dict:
+    """KAP şirket sayfası: sektör ve HİSSENİN pazarı. Tahvili olan şirketlerde ilk pazar bağlantısı
+    tahvil pazarı olabildiği için borçlanma araçları pazarlarını atlar."""
+    import re
+    p = get_kap_provider()
+    oid = p.get_member_oid(sym)
+    if not oid:
+        return {}
+    html = p._client.get(f"{p.COMPANY_INFO_URL}/{oid}", timeout=15).text
+    sek = re.search(r'href="/tr/Sektorler\?sector=[^"]*">([^<]+)</a>', html)
+    pazarlar = [m.strip() for m in re.findall(r'href="/tr/Pazarlar\?market=[^"]*">([^<]+)</a>', html)]
+    hisse = [m for m in pazarlar if not _borc_pazari(m)]
+    return {"sector": sek.group(1).strip() if sek else None, "market": (hisse or [None])[0]}
+
+
 def financials(sym: str, refresh: bool) -> dict | None:
     CACHE.mkdir(parents=True, exist_ok=True)
     f = CACHE / f"{sym}.json"
     if f.exists() and not refresh:
         c = json.loads(f.read_text(encoding="utf-8"))
         age = (dt.date.today() - dt.date.fromisoformat(c["tarih"])).days
-        if age < FIN_MAX_AGE_DAYS and (c.get("pazar") or KAP_BUTCE[0] <= 0) and ("ceyrek" in c or c.get("banka")):
+        if age < FIN_MAX_AGE_DAYS and ((c.get("pazar") and not _borc_pazari(c.get("pazar"))) or KAP_BUTCE[0] <= 0) and ("ceyrek" in c or c.get("banka")):
             return c
     t = bp.Ticker(sym)
     banka = False
@@ -183,7 +206,7 @@ def financials(sym: str, refresh: bool) -> dict | None:
             res["ceyrek"] = None
     old = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
     izin = False
-    if old.get("pazar"):
+    if old.get("pazar") and not _borc_pazari(old.get("pazar")):
         res["sektor"], res["pazar"] = old.get("sektor"), old["pazar"]
     else:
         with _kap_kilit:
@@ -191,7 +214,7 @@ def financials(sym: str, refresh: bool) -> dict | None:
             KAP_BUTCE[0] -= 1
     for deneme in range(3 if izin else 0):  # KAP: sektör ve pazar (Yıldız / Ana / Alt / Yakın İzleme)
         try:
-            k = get_kap_provider().get_company_details(sym) or {}
+            k = kap_detay(sym) or {}
             if k.get("market") or k.get("sector"):
                 res["sektor"], res["pazar"] = k.get("sector") or None, k.get("market") or None
                 break
