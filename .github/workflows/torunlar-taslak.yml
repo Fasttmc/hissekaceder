@@ -11,7 +11,9 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
-      - run: pip install -q edge-tts && python3 torunlar/seslendir.py
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -q edge-tts && python torunlar/seslendir.py
       - name: Kaydet
         run: |
           git config user.name "torunlar-robot"; git config user.email "robot@hissekaceder.com"
