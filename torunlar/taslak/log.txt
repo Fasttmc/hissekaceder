@@ -1,0 +1,45 @@
+✓ Anlatıcı Sahne 1. Akşehir çarşısı, sabah.
+✓ Alperen Dede, iki bin sekiz yüz liramız var! Ne 
+✓ Filiz Dede Acele eden pahalı alır oğlum. Önce bir d
+✓ Anlatıcı Sahne 2. Eski bir antikacı dükkânı.
+✓ Tuana Şuna bakın! Gramofon, eski fotoğraflar, 
+✓ Talha Dede, şu köstekli cep saati çok havalı!
+✓ Anlatıcı Sahne 3. Tezgâhın arkasında yaşlı antika
+✓ Antikacı Ele! O saat öyle her eline gelene satılm
+✓ Anlatıcı Sahne 4. Filiz Dede saati eline alıyor, 
+✓ Filiz Dede Bu kapağın içindeki yazı... Ben bu saati
+✓ Anlatıcı Sahne 5. Pazarlık.
+✓ Antikacı Üç bin beş yüz liradan aşağı vermem, can
+✓ Talha Amca, iki bin! Ama nakit, hemen!
+✓ Antikacı Nakit mi? Ele... İki bin beş yüz, son sö
+✓ Filiz Dede Tamam, iki bin beş yüz. Ama kutusunu da 
+✓ Anlatıcı Sahne 6. Dükkândan çıkarken.
+✓ Tuana Elimizde sadece üç yüz lira kaldı Dede. 
+✓ Filiz Dede Kızım, bazı şeylerin değeri fiyatında de
+✓ Anlatıcı Sahne 7. Akşam, evde. Saat masanın üstün
+✓ Alperen Dede, saat tik takları niye bu kadar güz
+✓ Filiz Dede Çünkü bu saat çok uzun yıllar önce birin
+✓ Anlatıcı Sahne 8. Kapanış. Filiz Dede izleyiciye 
+✓ Filiz Dede Peki bu saat kimindi? Kapaktaki yazı ne 
+Traceback (most recent call last):
+  File "/home/runner/work/hissekaceder/hissekaceder/torunlar/seslendir.py", line 20, in <module>
+    asyncio.run(main())
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/home/runner/work/hissekaceder/hissekaceder/torunlar/seslendir.py", line 16, in main
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-t', '0.5', '-i', 'anullsrc=r=24000:cl=mono', '/tmp/s.mp3'], check=True)
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/subprocess.py", line 548, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/subprocess.py", line 1026, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/subprocess.py", line 1955, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: 'ffmpeg'
