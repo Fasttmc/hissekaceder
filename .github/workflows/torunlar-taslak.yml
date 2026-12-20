@@ -4,18 +4,14 @@ on:
     paths: ["torunlar/taslak/*.json"]
   workflow_dispatch:
 permissions: {contents: write}
-concurrency: {group: torunlar, cancel-in-progress: false}
+concurrency: {group: taslak, cancel-in-progress: true}
 jobs:
   ses:
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    env:
-      TORUNLAR_ANAHTAR: ${{ secrets.TORUNLAR_ANAHTAR }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: {node-version: 22}
-      - run: node torunlar/seslendir.mjs
+      - run: pip install -q edge-tts && python3 torunlar/seslendir.py
       - name: Kaydet
         run: |
           git config user.name "torunlar-robot"; git config user.email "robot@hissekaceder.com"
