@@ -18,7 +18,7 @@ jobs:
         shell: bash
         run: |
           sudo apt-get install -y -q ffmpeg >/dev/null
-          git clone -q https://github.com/Plachta/seed-vc /tmp/svc
+          git clone -q https://github.com/Plachtaa/seed-vc /tmp/svc
           pip install -q torch==2.4.0 torchaudio==2.4.0 --index-url https://download.pytorch.org/whl/cpu
           grep -viE '^(torch|torchaudio|--extra-index-url)' /tmp/svc/requirements.txt > /tmp/req.txt
           pip install -q -r /tmp/req.txt 2>&1 | tail -5
