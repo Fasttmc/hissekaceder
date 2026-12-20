@@ -1,1 +1,1 @@
-2026-12-20T16:04Z yukle: ✓ youtube R_MCcUahhnE ✗ instagram 400 {"debug_info":{"retriable":false,"type":"ProcessingFailedError","message":"Request processing failed"}} ✓ facebook 1143879121784222 
+2026-12-20T18:03Z yorum: Cevaplanan: 0 
