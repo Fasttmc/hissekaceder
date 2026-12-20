@@ -13,8 +13,6 @@ async def main():
         for i, (kim, metin) in enumerate(js['satirlar']):
             v, r, p = SES.get(kim, SES['Anlatıcı']); out = f'/tmp/p{i:03d}.mp3'
             await edge_tts.Communicate(metin, v, rate=r, pitch=p).save(out); parts.append(out); print('✓', kim, metin[:40])
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-t', '0.5', '-i', 'anullsrc=r=24000:cl=mono', '/tmp/s.mp3'], check=True)
-        open('/tmp/l.txt', 'w').write(''.join(f"file '{x}'\nfile '/tmp/s.mp3'\n" for x in parts))
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', '/tmp/l.txt', '-ar', '24000', '-ac', '1', '-b:a', '96k', mp3], check=True)
+        open(mp3, 'wb').write(b''.join(open(x, 'rb').read() for x in parts))
         print('Hazır:', mp3)
 asyncio.run(main())
