@@ -1,0 +1,23 @@
+name: Torunlar sesli taslak
+on:
+  push:
+    paths: ["torunlar/taslak/*.json"]
+  workflow_dispatch:
+permissions: {contents: write}
+concurrency: {group: torunlar, cancel-in-progress: false}
+jobs:
+  ses:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      TORUNLAR_ANAHTAR: ${{ secrets.TORUNLAR_ANAHTAR }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: node torunlar/seslendir.mjs
+      - name: Kaydet
+        run: |
+          git config user.name "torunlar-robot"; git config user.email "robot@hissekaceder.com"
+          git add torunlar/taslak/*.mp3 && git commit -m "Torunlar: sesli taslak" || exit 0
+          for i in 1 2 3 4 5; do git pull --rebase -X theirs -q && git push -q && break; git rebase --abort 2>/dev/null; sleep $((i*7)); done

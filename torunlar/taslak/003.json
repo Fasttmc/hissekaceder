@@ -1,0 +1,29 @@
+{
+  "baslik": "Bölüm 3 - Dedemin Saati",
+  "sesler": {"Anlatıcı": "Charon", "Filiz Dede": "Algieba", "Tuana": "Leda", "Talha": "Puck", "Alperen": "Achernar", "Antikacı": "Algenib"},
+  "satirlar": [
+    ["Anlatıcı", "Sahne 1. Akşehir çarşısı, sabah."],
+    ["Alperen", "Dede, iki bin sekiz yüz liramız var! Ne alıyoruz?"],
+    ["Filiz Dede", "Acele eden pahalı alır oğlum. Önce bir dolaşalım."],
+    ["Anlatıcı", "Sahne 2. Eski bir antikacı dükkânı."],
+    ["Tuana", "Şuna bakın! Gramofon, eski fotoğraflar, bir sürü saat..."],
+    ["Talha", "Dede, şu köstekli cep saati çok havalı!"],
+    ["Anlatıcı", "Sahne 3. Tezgâhın arkasında yaşlı antikacı."],
+    ["Antikacı", "Ele! O saat öyle her eline gelene satılmaz kuzum. Gümüştür o, gümüş!"],
+    ["Anlatıcı", "Sahne 4. Filiz Dede saati eline alıyor, kapağını açıyor."],
+    ["Filiz Dede", "Bu kapağın içindeki yazı... Ben bu saati bir yerden tanıyorum."],
+    ["Anlatıcı", "Sahne 5. Pazarlık."],
+    ["Antikacı", "Üç bin beş yüz liradan aşağı vermem, canını yediğim."],
+    ["Talha", "Amca, iki bin! Ama nakit, hemen!"],
+    ["Antikacı", "Nakit mi? Ele... İki bin beş yüz, son sözüm."],
+    ["Filiz Dede", "Tamam, iki bin beş yüz. Ama kutusunu da veriyorsun."],
+    ["Anlatıcı", "Sahne 6. Dükkândan çıkarken."],
+    ["Tuana", "Elimizde sadece üç yüz lira kaldı Dede. Ya zarar edersek?"],
+    ["Filiz Dede", "Kızım, bazı şeylerin değeri fiyatında değil, hikâyesindedir."],
+    ["Anlatıcı", "Sahne 7. Akşam, evde. Saat masanın üstünde."],
+    ["Alperen", "Dede, saat tik takları niye bu kadar güzel?"],
+    ["Filiz Dede", "Çünkü bu saat çok uzun yıllar önce birinin cebinde zaman saydı."],
+    ["Anlatıcı", "Sahne 8. Kapanış. Filiz Dede izleyiciye dönüyor."],
+    ["Filiz Dede", "Peki bu saat kimindi? Kapaktaki yazı ne anlatıyor? Sizce bu saati satalım mı, saklayalım mı? Yorumlara yazın."]
+  ]
+}
