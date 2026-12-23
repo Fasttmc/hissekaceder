@@ -150,30 +150,60 @@ def dip_sayfasi(tarih: str) -> str:
             bed.append(h)
     dip.sort(key=lambda h: -h["dusus_usd"])
     bed.sort(key=lambda h: -h["bedelsiz_kat"])
-    yuzde = lambda v: "—" if v is None else f"%{sayi(v, 0)}"
 
-    def tablo(liste):
-        bas = ("<tr class='s'><td>Hisse</td><td>Zirveden düşüş ₺ / $</td><td>1 yıllık dibe uzaklık</td>"
-               "<td>PD/DD</td><td>F/K</td><td>ROE</td><td>Borç/Özk.</td><td>Bedelsiz pot.</td><td>Geçmiş bölünme</td></tr>")
-        sat = "".join(
-            f"<tr><td><a href='/hisse/{e(h['kod'])}/'><b>{e(h['kod'])}</b></a><br><small class='s'>{e((h.get('ad') or '')[:22])}</small></td>"
-            f"<td>{yuzde(h.get('dusus'))} / {yuzde(h.get('dusus_usd'))}</td><td>{yuzde(h['_dip1y'])}</td><td>{sayi(h.get('pddd'))}</td>"
-            f"<td>{sayi(h.get('fk'), 1)}</td><td>{yuzde(h.get('roe'))}</td><td>{sayi(h.get('borc_ozkaynak'))}</td>"
-            f"<td>{sayi(h.get('bedelsiz_kat'), 0)}x</td><td>{h['_bol']}</td></tr>" for h in liste)
-        return f"<div class='k' style='overflow-x:auto'><table style='min-width:720px;font-size:14px'>{bas}{sat}</table></div>"
+    def kart(h):
+        tl_d, us_d = _n(h.get("dusus")) or 0, _n(h.get("dusus_usd")) or 0
+        rozet = []
+        if h["_dip1y"] is not None and h["_dip1y"] <= 2:
+            rozet.append(("y", "Son 1 yılın en düşük seviyesinde"))
+        if (_n(h.get("net_borc")) or 0) < 0:
+            rozet.append(("y", "Kasasındaki nakit borcundan fazla"))
+        if h["_bol"]:
+            rozet.append(("m", f"Geçmişte {h['_bol']} kez bedelsiz/bölünme"))
+        if (_n(h.get("bedelsiz_kat")) or 0) >= 8:
+            rozet.append(("m", f"Bedelsiz kaynağı sermayesinin {sayi(h['bedelsiz_kat'], 0)} katı"))
+        if h.get("pazar") == "Yıldız Pazar":
+            rozet.append(("g", "Yıldız Pazar"))
+        olc = [("Fiyat / Defter değeri", sayi(h.get("pddd"))), ("Fiyat / Kazanç", sayi(h.get("fk"), 1)),
+               ("Özsermaye kârlılığı", f"%{sayi(h.get('roe'), 0)}"), ("Borç / Özsermaye", sayi(h.get("borc_ozkaynak")))]
+        return f"""<a class="dk" href="/hisse/{e(h['kod'])}/">
+<div class="dk-u"><div><b class="kod">{e(h['kod'])}</b><span class="s">{e(h.get('ad') or '')}</span><small class="s">{e(h.get('sektor') or '')}</small></div>
+<div class="fy">{tl(h.get('fiyat'))}<span class="not {e(h.get('not') or 'F')}">{e(h.get('not') or '—')}</span></div></div>
+<div class="cb"><span>5 yıllık zirveden düşüş · TL</span><b>%{sayi(tl_d, 0)}</b><i><em style="width:{min(tl_d, 100):.0f}%"></em></i></div>
+<div class="cb"><span>5 yıllık zirveden düşüş · Dolar</span><b>%{sayi(us_d, 0)}</b><i><em class="us" style="width:{min(us_d, 100):.0f}%"></em></i></div>
+<div class="ol">{"".join(f"<div><small>{x}</small><b>{y}</b></div>" for x, y in olc)}</div>
+<div class="rz">{"".join(f'<span class="{c}">{e(t)}</span>' for c, t in rozet)}</div></a>"""
 
+    ek = """<style>.dk{display:block;background:var(--k);border:1px solid var(--c);border-radius:16px;padding:16px 18px;margin:14px 0;text-decoration:none;color:var(--y);transition:border-color .15s}
+.dk:hover{border-color:var(--a)}.dk-u{display:flex;justify-content:space-between;gap:10px;margin-bottom:12px}.dk-u span,.dk-u small{display:block;line-height:1.3}
+.kod{font-size:22px;color:var(--a)}.fy{text-align:right;font-weight:700;font-size:18px}.fy .not{display:block;margin-top:6px;font-size:13px;text-align:center}
+.cb{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:14px;margin:6px 0}.cb span{color:var(--s)}.cb i{grid-column:1/3;height:8px;background:#0b1220;border-radius:9px;overflow:hidden}
+.cb em{display:block;height:100%;background:linear-gradient(90deg,#f59e0b,#ef4444);border-radius:9px}.cb em.us{background:linear-gradient(90deg,#60a5fa,#a855f7)}
+.ol{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 10px}.ol div{background:#0e1628;border-radius:10px;padding:8px 10px}.ol small{display:block;color:var(--s);font-size:12px;line-height:1.3}.ol b{font-size:17px}
+.rz span{display:inline-block;font-size:12.5px;padding:3px 9px;border-radius:999px;margin:3px 5px 0 0}.rz .y{background:#123524;color:#86efac}.rz .m{background:#2a2350;color:#c4b5fd}.rz .g{background:#3b2f0b;color:#fcd34d}
+.giris{background:linear-gradient(120deg,#16233f,#1f1a0c);border:1px solid #3d5180;border-radius:16px;padding:16px 18px}.giris li{margin:4px 0}
+details{background:var(--k);border:1px solid var(--c);border-radius:14px;padding:12px 16px;margin:20px 0}summary{cursor:pointer;font-weight:600}
+@media(max-width:560px){.ol{grid-template-columns:repeat(2,1fr)}}</style>"""
     return ust("Dipteki sağlam hisseler ve bedelsiz adayları | Hisse Kaç Eder?",
-               "Hem TL hem dolar bazında zirvesinden çok düşmüş ama kârlı ve borcu düşük Borsa İstanbul hisseleri; bedelsiz potansiyeli yüksek şirketler. Her akşam güncellenir.",
-               "/dip-adaylari/") + f"""
+               "Hem TL hem dolar bazında zirvesinden çok düşmüş ama kârlı ve borcu az Borsa İstanbul hisseleri; bedelsiz kaynağı yüksek şirketler. Her akşam güncellenir.",
+               "/dip-adaylari/", ek) + f"""
 <h1>Dipteki sağlam hisseler</h1>
-<p class="s">Son güncelleme: {e(tarih)}. Hepsi kârlı (F/K 0–15), özkaynak kârlılığı %12+, borç/özkaynak 0,8 altı, piyasa değeri 2 milyar ₺+, Ana veya Yıldız Pazar'da ve risk uyarısı yok.</p>
-<h2>Hem TL hem dolar bazında dipte ({len(dip)})</h2>
-<p class="s">5 yıllık zirvesinden TL bazında en az %45, dolar bazında en az %65 düşmüş olanlar. "1 yıllık dibe uzaklık" %0 ise hisse son 1 yılın en düşük seviyesinde.</p>
-{tablo(dip)}
-<h2>Bedelsiz potansiyeli yüksek ({len(bed)})</h2>
-<p class="s">Bedelsiz potansiyeli = özkaynak / ödenmiş sermaye. Yüksek olması şirketin bedelsiz verecek kaynağı olduğunu gösterir; bedelsiz kararı yönetim kurulu ve SPK'ya bağlıdır.
-"Geçmiş bölünme" son yıllarda yapılan bedelsiz/bölünme sayısıdır. Bedelsiz tek başına değer yaratmaz: hisse adedi artar, fiyat aynı oranda düşer.</p>
-{tablo(bed)}
+<div class="giris"><p style="margin:0 0 8px">Fiyatı çok düşmüş ama şirketi sağlam olan hisseleri her akşam tarıyoruz. Bu listedeki her şirket:</p>
+<ul style="margin:0;padding-left:20px"><li>Kâr ediyor ve kârına göre ucuz</li><li>Özsermayesine göre iyi kâr ediyor (en az %12)</li>
+<li>Borcu az (özsermayesinin %80'inden az)</li><li>Piyasa değeri 2 milyar ₺'nin üstünde, Ana veya Yıldız Pazar'da</li></ul>
+<p class="s" style="margin:10px 0 0">Son güncelleme: {e(tarih)}</p></div>
+<h2>Hem TL'de hem dolarda dipte · {len(dip)} hisse</h2>
+<p class="s">5 yıllık zirvesinden TL'de en az %45, dolarda en az %65 düşmüş olanlar. Dolardaki düşüşe göre sıralı.</p>
+{"".join(kart(h) for h in dip) or '<p class="s">Bugün bu şartlara uyan hisse yok.</p>'}
+<h2>Bedelsiz kaynağı yüksek · {len(bed)} hisse</h2>
+<p class="s">Şirketin özsermayesi, ödenmiş sermayesinin en az 8 katı. Yani bedelsiz hisse verebilecek kaynağı bol. Kaynağa göre sıralı.</p>
+{"".join(kart(h) for h in bed)}
+<details><summary>Bu sayfa nasıl okunur?</summary><p class="s">
+<b>Fiyat / Defter değeri:</b> 1'in altındaysa hisse, şirketin özsermayesinden daha ucuza satılıyor.<br>
+<b>Fiyat / Kazanç:</b> Şirketin bugünkü kârıyla kendini kaç yılda ödeyeceği. Düşük olması ucuzluk işaretidir.<br>
+<b>Özsermaye kârlılığı:</b> Şirketin kendi parasıyla yılda yüzde kaç kâr ettiği.<br>
+<b>Bedelsiz:</b> Kararı şirketin yönetim kurulu verir, SPK onaylar. Bedelsiz tek başına kazanç değildir: hisse adedin artar, fiyat aynı oranda düşer.
+Kalıcı kazancı şirketin büyümesi getirir.<br><b>Son 1 yılın en düşük seviyesi:</b> Düşüşün bittiği anlamına gelmez; kademeli almak riski azaltır.</p></details>
 """ + ALT
 
 
