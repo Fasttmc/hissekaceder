@@ -63,7 +63,7 @@ def ust(baslik, aciklama, yol, ek=""):
 <link rel="icon" href="/icon.svg" type="image/svg+xml"><meta name="theme-color" content="#0b1220"><style>{STIL}</style>{ek}</head><body>
 <div class="bant"><div class="bant-ic" id="bant-ic"></div></div>
 <header><a href="/" class="logo"><i>₺?</i><span>Hisse <b>Kaç Eder?</b></span></a>
-<nav><a href="/">Fırsatlar</a><a href="/hisseler/">Tüm hisseler</a><a href="/#/portfoy">Portföyüm</a><a href="/#/premium" class="pr">Premium</a><a href="/#/giris">Giriş</a></nav></header><main>"""
+<nav><a href="/">Fırsatlar</a><a href="/hisseler/">Tüm hisseler</a><a href="/dip-adaylari/">Dip adayları</a><a href="/#/portfoy">Portföyüm</a><a href="/#/premium" class="pr">Premium</a><a href="/#/giris">Giriş</a></nav></header><main>"""
 
 
 BANT_JS = """<script>fetch('/data/bant.json').then(r=>r.json()).then(d=>{const f=(v,n)=>Number(v).toLocaleString('tr-TR',{minimumFractionDigits:n,maximumFractionDigits:n});
@@ -120,6 +120,63 @@ Fırsat puanı; ucuzluk (45), zirveden düşüş (15) ve sağlamlık (40) bileş
 """ + ALT
 
 
+def _n(v):
+    return v if isinstance(v, (int, float)) else None
+
+
+def saglam_mi(h: dict) -> bool:
+    """Kârlı, borcu düşük, makul büyüklükte, risk uyarısı olmayan ana/yıldız pazar şirketi."""
+    fk, roe, bo = _n(h.get("fk")), _n(h.get("roe")), _n(h.get("borc_ozkaynak"))
+    return (not h.get("riskler") and not h.get("banka") and h.get("pazar") in ("Ana Pazar", "Yıldız Pazar")
+            and fk is not None and 0 < fk < 15 and roe is not None and roe >= 12
+            and (h.get("pd_mn") or 0) >= 2000 and bo is not None and bo <= 0.8)
+
+
+def dip_sayfasi(tarih: str) -> str:
+    dip, bed = [], []
+    for p in sorted((SITE / "data" / "h").glob("*.json")):
+        try:
+            h = json.loads(p.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        if not saglam_mi(h):
+            continue
+        seri = [v for _, v in (h.get("seri") or [])]
+        h["_dip1y"] = round((seri[-1] / min(seri[-52:]) - 1) * 100) if seri and min(seri[-52:]) > 0 else None
+        h["_bol"] = len(h.get("bolunme_gecmis") or [])
+        if (_n(h.get("dusus")) or 0) >= 45 and (_n(h.get("dusus_usd")) or 0) >= 65:
+            dip.append(h)
+        if (_n(h.get("bedelsiz_kat")) or 0) >= 8:
+            bed.append(h)
+    dip.sort(key=lambda h: -h["dusus_usd"])
+    bed.sort(key=lambda h: -h["bedelsiz_kat"])
+    yuzde = lambda v: "—" if v is None else f"%{sayi(v, 0)}"
+
+    def tablo(liste):
+        bas = ("<tr class='s'><td>Hisse</td><td>Zirveden düşüş ₺ / $</td><td>1 yıllık dibe uzaklık</td>"
+               "<td>PD/DD</td><td>F/K</td><td>ROE</td><td>Borç/Özk.</td><td>Bedelsiz pot.</td><td>Geçmiş bölünme</td></tr>")
+        sat = "".join(
+            f"<tr><td><a href='/hisse/{e(h['kod'])}/'><b>{e(h['kod'])}</b></a><br><small class='s'>{e((h.get('ad') or '')[:22])}</small></td>"
+            f"<td>{yuzde(h.get('dusus'))} / {yuzde(h.get('dusus_usd'))}</td><td>{yuzde(h['_dip1y'])}</td><td>{sayi(h.get('pddd'))}</td>"
+            f"<td>{sayi(h.get('fk'), 1)}</td><td>{yuzde(h.get('roe'))}</td><td>{sayi(h.get('borc_ozkaynak'))}</td>"
+            f"<td>{sayi(h.get('bedelsiz_kat'), 0)}x</td><td>{h['_bol']}</td></tr>" for h in liste)
+        return f"<div class='k' style='overflow-x:auto'><table style='min-width:720px;font-size:14px'>{bas}{sat}</table></div>"
+
+    return ust("Dipteki sağlam hisseler ve bedelsiz adayları | Hisse Kaç Eder?",
+               "Hem TL hem dolar bazında zirvesinden çok düşmüş ama kârlı ve borcu düşük Borsa İstanbul hisseleri; bedelsiz potansiyeli yüksek şirketler. Her akşam güncellenir.",
+               "/dip-adaylari/") + f"""
+<h1>Dipteki sağlam hisseler</h1>
+<p class="s">Son güncelleme: {e(tarih)}. Hepsi kârlı (F/K 0–15), özkaynak kârlılığı %12+, borç/özkaynak 0,8 altı, piyasa değeri 2 milyar ₺+, Ana veya Yıldız Pazar'da ve risk uyarısı yok.</p>
+<h2>Hem TL hem dolar bazında dipte ({len(dip)})</h2>
+<p class="s">5 yıllık zirvesinden TL bazında en az %45, dolar bazında en az %65 düşmüş olanlar. "1 yıllık dibe uzaklık" %0 ise hisse son 1 yılın en düşük seviyesinde.</p>
+{tablo(dip)}
+<h2>Bedelsiz potansiyeli yüksek ({len(bed)})</h2>
+<p class="s">Bedelsiz potansiyeli = özkaynak / ödenmiş sermaye. Yüksek olması şirketin bedelsiz verecek kaynağı olduğunu gösterir; bedelsiz kararı yönetim kurulu ve SPK'ya bağlıdır.
+"Geçmiş bölünme" son yıllarda yapılan bedelsiz/bölünme sayısıdır. Bedelsiz tek başına değer yaratmaz: hisse adedi artar, fiyat aynı oranda düşer.</p>
+{tablo(bed)}
+""" + ALT
+
+
 def main():
     hisseler = json.loads((SITE / "data" / "hisseler.json").read_text(encoding="utf-8"))
     meta = json.loads((SITE / "data" / "meta.json").read_text(encoding="utf-8"))
@@ -146,8 +203,10 @@ def main():
         ust("Borsa İstanbul tüm hisseler: hangi hisse kaç eder?", f"Borsa İstanbul'daki {len(hisseler)} hissenin gerçek değer analizi. Hisse koduna tıkla, kaç ettiğini gör.", "/hisseler/")
         + f"<h1>Tüm hisseler ({len(hisseler)})</h1><p class='s'>Her hissenin fiyatını şirketin varlık değeriyle karşılaştırıyoruz. Son güncelleme: {e(tarih)}</p>" + govde + ALT,
         encoding="utf-8")
+    (SITE / "dip-adaylari").mkdir(exist_ok=True)
+    (SITE / "dip-adaylari" / "index.html").write_text(dip_sayfasi(tarih), encoding="utf-8")
     # sitemap + robots
-    urls = [f"{ALAN}/", f"{ALAN}/hisseler/"] + [f"{ALAN}/hisse/{h['kod']}/" for h in sirali]
+    urls = [f"{ALAN}/", f"{ALAN}/hisseler/", f"{ALAN}/dip-adaylari/"] + [f"{ALAN}/hisse/{h['kod']}/" for h in sirali]
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
         f"<url><loc>{u}</loc><lastmod>{bugun}</lastmod><changefreq>daily</changefreq></url>\n" for u in urls) + "</urlset>\n"
     (SITE / "sitemap.xml").write_text(sm, encoding="utf-8")
