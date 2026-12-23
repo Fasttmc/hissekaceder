@@ -22,7 +22,12 @@ def main():
         print("Video yok, atlanıyor."); return
     metin = open(txt, encoding="utf-8").read()
     tarih = metin.splitlines()[0].replace("📅", "").strip()
-    baslik = f"Bugünün en ucuz 5 BIST hissesi 📉 {tarih} #Shorts"[:100]
+    import re
+    kod = (re.search(r"^1\. (\S+)", metin, re.M) or [None, ""])[1]
+    yuzde = (re.search(r"%(\d+) altında", metin) or [None, ""])[1]
+    gun = " ".join(tarih.split()[:2])
+    baslik = (f"{kod} defterinin %{yuzde} altında! 😳 {gun} en ucuz 5 BIST hissesi #Shorts" if kod and yuzde
+              else f"Bugünün en ucuz 5 BIST hissesi 📉 {tarih} #Shorts")[:100]
     _, b = istek("https://oauth2.googleapis.com/token", urllib.parse.urlencode({
         "client_id": cid, "client_secret": sec, "refresh_token": ref, "grant_type": "refresh_token"}).encode())
     tok = json.loads(b)["access_token"]
