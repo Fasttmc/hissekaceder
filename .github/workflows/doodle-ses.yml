@@ -1,0 +1,21 @@
+name: Doodle ses
+on:
+  push:
+    paths: ["doodle/is.json"]
+  workflow_dispatch:
+permissions: {contents: write}
+concurrency: {group: doodle, cancel-in-progress: true}
+jobs:
+  ses:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: (pip install -q edge-tts && python doodle/ses.py) > doodle/log.txt 2>&1 || true
+      - name: Kaydet
+        run: |
+          git config user.name "doodle-robot"; git config user.email "robot@hissekaceder.com"
+          git add doodle/ && git commit -m "Doodle: ses" || exit 0
+          for i in 1 2 3 4 5; do git pull --rebase -X theirs -q && git push -q && break; git rebase --abort 2>/dev/null; sleep $((i*7)); done

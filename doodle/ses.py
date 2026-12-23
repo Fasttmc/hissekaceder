@@ -1,0 +1,11 @@
+# doodle/is.json -> doodle/ses/<id>/NN.mp3 (edge-tts)
+import json, os, asyncio, edge_tts
+async def main():
+    js = json.load(open('doodle/is.json', encoding='utf-8'))
+    for v in js['videolar']:
+        d = f"doodle/ses/{v['id']}"; os.makedirs(d, exist_ok=True)
+        for i, s in enumerate(v['satirlar']):
+            out = f"{d}/{i:02d}.mp3"
+            if os.path.exists(out): continue
+            await edge_tts.Communicate(s[0], js['ses'], rate=js.get('hiz', '+0%')).save(out); print('ok', out)
+asyncio.run(main())
