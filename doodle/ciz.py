@@ -5,6 +5,7 @@ import cairocffi as cairo
 W, H, FPS = 1080, 1920, 30
 INK, ORANGE, PAPER, PINK, BLUE, YEL = (0.1, 0.1, 0.12), (0.96, 0.5, 0.13), (0.985, 0.975, 0.95), (0.98, 0.7, 0.75), (0.35, 0.6, 0.95), (1, 0.85, 0.3)
 FONT = "DejaVu Sans"
+DIL = 'en'
 KOK = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -145,7 +146,7 @@ def sahne(c, key, t, cap):
     elif k in ('strong', 'morning'):
         adam(c, X, Y, t, 'happy', 'up'); gunes(c, 820, 650, t)
     elif k == 'ask':
-        adam(c, X - 150, Y, t, 'happy', 'point'); soru(c, 800, 1050, t, 1); text(c, 'COMMENT ↓', 540, 1830, 80, ORANGE)
+        adam(c, X - 150, Y, t, 'happy', 'point'); soru(c, 800, 1050, t, 1); text(c, 'YORUMA YAZ ↓' if DIL == 'tr' else 'COMMENT ↓', 540, 1830, 80, ORANGE)
     elif k == 'night':
         ay(c, 820, 520); rrect(c, 200, 1300, 680, 150, 30, fill=(0.7, 0.72, 0.9)); circ(c, 330, 1250, 70, 8, fill=(1, 1, 1))
         circ(c, 315, 1245, 9, 3, fill=INK); circ(c, 350, 1245, 9, 3, fill=INK); saat(c, 760, 980, 0.8, t)
@@ -184,6 +185,8 @@ def sahne(c, key, t, cap):
 
 
 def main(vid):
+    global DIL
+    DIL = 'tr' if vid.startswith('tr-') else 'en'
     js = json.load(open(os.path.join(KOK, 'is.json'), encoding='utf-8'))
     v = next(x for x in js['videolar'] if x['id'] == vid)
     sd = os.path.join(KOK, 'ses', vid); os.makedirs(os.path.join(KOK, 'cikti'), exist_ok=True)
