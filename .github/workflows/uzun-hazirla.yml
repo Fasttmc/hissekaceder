@@ -1,0 +1,22 @@
+name: Uzun video hazirla
+on:
+  push:
+    paths: ["doodle/uzun/*.json"]
+  workflow_dispatch:
+permissions: {contents: write}
+concurrency: {group: uzun, cancel-in-progress: true}
+jobs:
+  hazirla:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -q edge-tts && python doodle/uzun/hazirla.py 2>&1 | tail -80
+      - name: Kaydet
+        if: always()
+        run: |
+          git config user.name "doodle-robot"; git config user.email "robot@hissekaceder.com"
+          git add doodle/uzun/ && git commit -m "Uzun: ses+resim" || exit 0
+          for i in 1 2 3 4 5; do git pull --rebase -X theirs -q && git push -q && break; git rebase --abort 2>/dev/null; sleep $((i*7)); done
