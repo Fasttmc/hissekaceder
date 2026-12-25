@@ -545,6 +545,186 @@
      "EVET Mİ?"
     ]
    ]
+  },
+  {
+   "id": "tr-erken",
+   "ses": "tr-TR-AhmetNeural",
+   "hiz": "+6%",
+   "baslik": "Her Sabah 1 Saat Erken Kalkarsan Ne Olur?",
+   "satirlar": [
+    [
+     "Alarmını bir saat erkene kuruyorsun. Otuz gün boyunca.",
+     "alarm",
+     "1 SAAT ERKEN"
+    ],
+    [
+     "Birinci hafta. Zor. Erteleme tuşu en yakın arkadaşın gibi görünüyor.",
+     "tired",
+     "1. HAFTA"
+    ],
+    [
+     "Sonra asıl sırrı öğreniyorsun. Akşam da bir saat erken yatmalısın.",
+     "bed",
+     "ASIL SIR"
+    ],
+    [
+     "İkinci hafta. Dünya uyanmadan önce sana ait sessiz bir saatin var.",
+     "coffee",
+     "2. HAFTA"
+    ],
+    [
+     "Dördüncü hafta. O saat alışkanlık oluyor. Okumak, yürümek, günü planlamak.",
+     "strong",
+     "4. HAFTA"
+    ],
+    [
+     "Sen sabahçı mısın, gececi mi? Yorumlara yaz.",
+     "ask",
+     "SABAHÇI MISIN?"
+    ]
+   ]
+  },
+  {
+   "id": "tr-haber",
+   "ses": "tr-TR-AhmetNeural",
+   "hiz": "+6%",
+   "baslik": "30 Gün Haber İzlemezsen Ne Olur?",
+   "satirlar": [
+    [
+     "Otuz gün boyunca hiç haber izlemiyorsun. Ne televizyon ne telefon.",
+     "phone",
+     "30 GÜN HABERSİZ"
+    ],
+    [
+     "Birinci gün. Bir şeyleri kaçırıyormuşsun gibi hissediyorsun.",
+     "itch",
+     "1. GÜN"
+    ],
+    [
+     "Beşinci gün. Önemli bir şey olursa zaten birinin sana söylediğini fark ediyorsun.",
+     "notice",
+     "5. GÜN"
+    ],
+    [
+     "On beşinci gün. Gerginliğin azalıyor. Kafan daha sakin.",
+     "calm",
+     "15. GÜN"
+    ],
+    [
+     "Otuzuncu gün. Kendi hayatına ayırdığın vakit artmış.",
+     "strong",
+     "30. GÜN"
+    ],
+    [
+     "Sen yapabilir misin? Yorumlara yaz.",
+     "ask",
+     "SEN YAPABİLİR MİSİN?"
+    ]
+   ]
+  },
+  {
+   "id": "bilgi-ahtapot",
+   "ses": "tr-TR-AhmetNeural",
+   "hiz": "+6%",
+   "baslik": "Ahtapot Hakkında İnanılmaz 3 Gerçek 🐙",
+   "satirlar": [
+    [
+     "Ahtapot hakkında duyunca şaşıracağın üç gerçek. Üçüncüsü inanılmaz.",
+     "big",
+     "AHTAPOT"
+    ],
+    [
+     "Bir. Ahtapotun tam üç tane kalbi var.",
+     "one",
+     "1. ÜÇ KALP"
+    ],
+    [
+     "İki. Kanı kırmızı değil, mavi. Çünkü kanında demir yerine bakır var.",
+     "two",
+     "2. MAVİ KAN"
+    ],
+    [
+     "Üç. Sinir hücrelerinin çoğu beyninde değil, kollarında. Kolları neredeyse kendi başına düşünüyor.",
+     "three",
+     "3. DÜŞÜNEN KOLLAR"
+    ],
+    [
+     "Bunlardan hangisini biliyordun? Yorumlara yaz.",
+     "ask",
+     "BİLİYOR MUYDUN?"
+    ]
+   ]
+  },
+  {
+   "id": "bilgi-bal",
+   "ses": "tr-TR-AhmetNeural",
+   "hiz": "+6%",
+   "baslik": "Bal Neden Hiç Bozulmaz? 🍯",
+   "satirlar": [
+    [
+     "Mısır'daki antik mezarlarda binlerce yıllık bal bulundu. Ve hâlâ bozulmamıştı.",
+     "big",
+     "BİNLERCE YILLIK BAL"
+    ],
+    [
+     "Peki nasıl? Birinci sebep: balın içinde çok az su var. Mikroplar yaşayamıyor.",
+     "one",
+     "1. ÇOK AZ SU"
+    ],
+    [
+     "İkinci sebep: bal asitli. Bu da mikropların işini zorlaştırıyor.",
+     "two",
+     "2. ASİTLİ"
+    ],
+    [
+     "Üçüncü sebep: arılar balın içine mikropları durduran özel bir madde ekliyor.",
+     "three",
+     "3. ARILARIN SIRRI"
+    ],
+    [
+     "Mutfağındaki bal belki senden bile uzun yaşayacak. Bunu biliyor muydun?",
+     "ask",
+     "BİLİYOR MUYDUN?"
+    ]
+   ]
+  },
+  {
+   "id": "tr-sessiz",
+   "ses": "tr-TR-AhmetNeural",
+   "hiz": "+6%",
+   "baslik": "Bir Hafta Hiç Tartışmazsan Ne Olur?",
+   "satirlar": [
+    [
+     "Bir hafta boyunca kimseyle tartışmamaya karar veriyorsun.",
+     "write",
+     "7 GÜN TARTIŞMA YOK"
+    ],
+    [
+     "Birinci gün. Dilinin ucuna gelen cevapları yutuyorsun.",
+     "itch",
+     "1. GÜN"
+    ],
+    [
+     "Üçüncü gün. Haklı çıkmak zorunda olmadığını fark ediyorsun.",
+     "brain",
+     "3. GÜN"
+    ],
+    [
+     "Beşinci gün. Dinledikçe insanlar sana daha çok açılıyor.",
+     "notice",
+     "5. GÜN"
+    ],
+    [
+     "Yedinci gün. Daha az yorgunsun ve ilişkilerin daha sakin.",
+     "calm",
+     "7. GÜN"
+    ],
+    [
+     "En çok kiminle tartışıyorsun? Söyleme, sadece kalp bırak.",
+     "ask",
+     "SIRA SENDE"
+    ]
+   ]
   }
  ]
 }
