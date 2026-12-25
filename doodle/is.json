@@ -1,36 +1,345 @@
-{"ses": "en-US-AndrewNeural", "hiz": "+6%",
+{
+ "ses": "en-US-AndrewNeural",
+ "hiz": "+6%",
  "videolar": [
-  {"id": "pov-phone", "baslik": "What Happens If You Quit Your Phone for 30 Days?",
+  {
+   "id": "pov-phone",
+   "baslik": "What Happens If You Quit Your Phone for 30 Days?",
    "satirlar": [
-    ["You put your phone in a drawer. For thirty days.", "phone", "30 DAYS. NO PHONE."],
-    ["Day one. You reach for it forty times. Your brain is begging for a tiny hit of dopamine.", "itch", "DAY 1"],
-    ["Day three. You feel bored. Really bored. That's actually a good sign.", "bored", "DAY 3"],
-    ["Day seven. You notice things. Faces. Sounds. Your own thoughts come back.", "notice", "DAY 7"],
-    ["Day fourteen. You fall asleep faster. Your mornings feel calm instead of rushed.", "sleep", "DAY 14"],
-    ["Day thirty. Your attention span is longer, and you are in charge of it again.", "strong", "DAY 30"],
-    ["Could you do it? Even for one week? Tell me in the comments.", "ask", "COULD YOU?"]]},
-  {"id": "pov-3am", "baslik": "Why Your Brain Overthinks at 3 AM",
+    [
+     "You put your phone in a drawer. For thirty days.",
+     "phone",
+     "30 DAYS. NO PHONE."
+    ],
+    [
+     "Day one. You reach for it forty times. Your brain is begging for a tiny hit of dopamine.",
+     "itch",
+     "DAY 1"
+    ],
+    [
+     "Day three. You feel bored. Really bored. That's actually a good sign.",
+     "bored",
+     "DAY 3"
+    ],
+    [
+     "Day seven. You notice things. Faces. Sounds. Your own thoughts come back.",
+     "notice",
+     "DAY 7"
+    ],
+    [
+     "Day fourteen. You fall asleep faster. Your mornings feel calm instead of rushed.",
+     "sleep",
+     "DAY 14"
+    ],
+    [
+     "Day thirty. Your attention span is longer, and you are in charge of it again.",
+     "strong",
+     "DAY 30"
+    ],
+    [
+     "Could you do it? Even for one week? Tell me in the comments.",
+     "ask",
+     "COULD YOU?"
+    ]
+   ]
+  },
+  {
+   "id": "pov-3am",
+   "baslik": "Why Your Brain Overthinks at 3 AM",
    "satirlar": [
-    ["It's three A M. You're wide awake. And your brain picks the worst memory it can find.", "night", "3:00 AM"],
-    ["Here's why. At night, the part of your brain that keeps worries in check gets tired.", "brain", "YOUR BRAIN IS TIRED"],
-    ["It's dark, it's quiet, and there's nothing to distract you. So small problems look huge.", "big", "SMALL PROBLEMS LOOK HUGE"],
-    ["The trick? Don't argue with the thought. Write it down and tell yourself: tomorrow.", "write", "WRITE IT DOWN"],
-    ["In the morning, most of those problems look much smaller. They always do.", "morning", "MORNING"],
-    ["Does your brain do this too? Say yes in the comments.", "ask", "YOU TOO?"]]},
-  {"id": "list-jealous", "baslik": "3 Signs Someone Is Secretly Jealous of You",
+    [
+     "It's three A M. You're wide awake. And your brain picks the worst memory it can find.",
+     "night",
+     "3:00 AM"
+    ],
+    [
+     "Here's why. At night, the part of your brain that keeps worries in check gets tired.",
+     "brain",
+     "YOUR BRAIN IS TIRED"
+    ],
+    [
+     "It's dark, it's quiet, and there's nothing to distract you. So small problems look huge.",
+     "big",
+     "SMALL PROBLEMS LOOK HUGE"
+    ],
+    [
+     "The trick? Don't argue with the thought. Write it down and tell yourself: tomorrow.",
+     "write",
+     "WRITE IT DOWN"
+    ],
+    [
+     "In the morning, most of those problems look much smaller. They always do.",
+     "morning",
+     "MORNING"
+    ],
+    [
+     "Does your brain do this too? Say yes in the comments.",
+     "ask",
+     "YOU TOO?"
+    ]
+   ]
+  },
+  {
+   "id": "list-jealous",
+   "baslik": "3 Signs Someone Is Secretly Jealous of You",
    "satirlar": [
-    ["Three signs someone is secretly jealous of you. Number three is the sneakiest.", "suspect", "SECRETLY JEALOUS?"],
-    ["One. They never celebrate your good news. They change the subject, fast.", "one", "1. NO CELEBRATION"],
-    ["Two. They copy you. Your style, your ideas, even the way you talk.", "two", "2. THEY COPY YOU"],
-    ["Three. They give you compliments that sting. Like, nice job, for once.", "three", "3. COMPLIMENTS THAT STING"],
-    ["Remember, jealousy usually says more about them than about you.", "calm", "IT'S ABOUT THEM"],
-    ["Have you noticed this in someone? Tell me which sign.", "ask", "WHICH SIGN?"]]},
-  {"id": "pov-5am", "baslik": "What If You Woke Up at 5 AM for 30 Days?",
+    [
+     "Three signs someone is secretly jealous of you. Number three is the sneakiest.",
+     "suspect",
+     "SECRETLY JEALOUS?"
+    ],
+    [
+     "One. They never celebrate your good news. They change the subject, fast.",
+     "one",
+     "1. NO CELEBRATION"
+    ],
+    [
+     "Two. They copy you. Your style, your ideas, even the way you talk.",
+     "two",
+     "2. THEY COPY YOU"
+    ],
+    [
+     "Three. They give you compliments that sting. Like, nice job, for once.",
+     "three",
+     "3. COMPLIMENTS THAT STING"
+    ],
+    [
+     "Remember, jealousy usually says more about them than about you.",
+     "calm",
+     "IT'S ABOUT THEM"
+    ],
+    [
+     "Have you noticed this in someone? Tell me which sign.",
+     "ask",
+     "WHICH SIGN?"
+    ]
+   ]
+  },
+  {
+   "id": "pov-5am",
+   "baslik": "What If You Woke Up at 5 AM for 30 Days?",
    "satirlar": [
-    ["You decide to wake up at five A M. Every single day. For a month.", "alarm", "5 AM. 30 DAYS."],
-    ["Week one is rough. You're tired, cranky, and the snooze button looks like your best friend.", "tired", "WEEK 1"],
-    ["Then you learn the real secret. You have to go to bed earlier too.", "bed", "THE SECRET"],
-    ["Week two. You get one quiet hour before the world wakes up. Nobody needs you yet.", "coffee", "WEEK 2"],
-    ["Week four. That hour turns into a habit. Reading, walking, planning your day.", "strong", "WEEK 4"],
-    ["Would you try it? Early bird or night owl? Comment below.", "ask", "EARLY BIRD?"]]}
- ]}
+    [
+     "You decide to wake up at five A M. Every single day. For a month.",
+     "alarm",
+     "5 AM. 30 DAYS."
+    ],
+    [
+     "Week one is rough. You're tired, cranky, and the snooze button looks like your best friend.",
+     "tired",
+     "WEEK 1"
+    ],
+    [
+     "Then you learn the real secret. You have to go to bed earlier too.",
+     "bed",
+     "THE SECRET"
+    ],
+    [
+     "Week two. You get one quiet hour before the world wakes up. Nobody needs you yet.",
+     "coffee",
+     "WEEK 2"
+    ],
+    [
+     "Week four. That hour turns into a habit. Reading, walking, planning your day.",
+     "strong",
+     "WEEK 4"
+    ],
+    [
+     "Would you try it? Early bird or night owl? Comment below.",
+     "ask",
+     "EARLY BIRD?"
+    ]
+   ]
+  },
+  {
+   "id": "pov-social",
+   "baslik": "What Happens If You Quit Social Media for 30 Days?",
+   "satirlar": [
+    [
+     "You delete every social media app. Thirty days. No scrolling.",
+     "phone",
+     "30 DAYS. NO SOCIAL MEDIA."
+    ],
+    [
+     "Day one. Your thumb keeps opening apps that aren't there anymore.",
+     "itch",
+     "DAY 1"
+    ],
+    [
+     "Day four. You stop comparing your life to everyone's highlight reel.",
+     "bored",
+     "DAY 4"
+    ],
+    [
+     "Day ten. You have time. Real, quiet time. You start doing things instead of watching them.",
+     "notice",
+     "DAY 10"
+    ],
+    [
+     "Day twenty. You sleep better, and your mind feels lighter.",
+     "sleep",
+     "DAY 20"
+    ],
+    [
+     "Day thirty. You realize you didn't miss much at all.",
+     "strong",
+     "DAY 30"
+    ],
+    [
+     "Could you last thirty days? Be honest in the comments.",
+     "ask",
+     "COULD YOU?"
+    ]
+   ]
+  },
+  {
+   "id": "pov-complain",
+   "baslik": "What Happens If You Stop Complaining for 30 Days?",
+   "satirlar": [
+    [
+     "You make one rule. No complaining. For thirty days.",
+     "write",
+     "NO COMPLAINING. 30 DAYS."
+    ],
+    [
+     "Day one. You catch yourself complaining before lunch. Twice.",
+     "itch",
+     "DAY 1"
+    ],
+    [
+     "Day five. You start noticing how often everyone around you complains.",
+     "notice",
+     "DAY 5"
+    ],
+    [
+     "Day twelve. Instead of complaining, you ask: what can I actually do about this?",
+     "brain",
+     "DAY 12"
+    ],
+    [
+     "Day twenty. People start enjoying your company more. They feel it.",
+     "calm",
+     "DAY 20"
+    ],
+    [
+     "Day thirty. Your brain has a new default. It looks for solutions.",
+     "strong",
+     "DAY 30"
+    ],
+    [
+     "What do you complain about the most? Tell me below.",
+     "ask",
+     "YOUR TURN"
+    ]
+   ]
+  },
+  {
+   "id": "pov-read",
+   "baslik": "What Happens If You Read 10 Pages Every Day for 30 Days?",
+   "satirlar": [
+    [
+     "Ten pages. That's it. Every single day, for thirty days.",
+     "write",
+     "10 PAGES A DAY"
+    ],
+    [
+     "Week one. It feels slow. Your brain wants to grab your phone instead.",
+     "itch",
+     "WEEK 1"
+    ],
+    [
+     "Week two. You focus longer without even trying.",
+     "notice",
+     "WEEK 2"
+    ],
+    [
+     "Week three. You finish your first book in months, and it feels amazing.",
+     "strong",
+     "WEEK 3"
+    ],
+    [
+     "Day thirty. Three hundred pages. Ideas you would never have found on a screen.",
+     "morning",
+     "DAY 30"
+    ],
+    [
+     "What's the last book you read? Drop it in the comments.",
+     "ask",
+     "LAST BOOK?"
+    ]
+   ]
+  },
+  {
+   "id": "pov-bed10",
+   "baslik": "What Happens If You Go to Bed at 10 PM for 30 Days?",
+   "satirlar": [
+    [
+     "You go to bed at ten P M. Every night. For a month.",
+     "bed",
+     "10 PM. 30 DAYS."
+    ],
+    [
+     "Night one. You lie there wide awake, staring at the ceiling.",
+     "night",
+     "NIGHT 1"
+    ],
+    [
+     "Week one. Your body starts getting sleepy on its own around ten.",
+     "sleep",
+     "WEEK 1"
+    ],
+    [
+     "Week two. You wake up before your alarm. Without feeling tired.",
+     "alarm",
+     "WEEK 2"
+    ],
+    [
+     "Day thirty. More energy, better mood, and mornings that feel like a gift.",
+     "morning",
+     "DAY 30"
+    ],
+    [
+     "What time do you really go to sleep? Be honest.",
+     "ask",
+     "WHAT TIME?"
+    ]
+   ]
+  },
+  {
+   "id": "pov-walk",
+   "baslik": "What Happens If You Walk 30 Minutes Every Day for 30 Days?",
+   "satirlar": [
+    [
+     "Thirty minutes of walking. Every day. For thirty days.",
+     "notice",
+     "WALK 30 MIN A DAY"
+    ],
+    [
+     "Week one. It feels like a chore, and you look for excuses.",
+     "tired",
+     "WEEK 1"
+    ],
+    [
+     "Week two. Your walk becomes the calmest part of your day.",
+     "calm",
+     "WEEK 2"
+    ],
+    [
+     "Week three. You think more clearly. Some of your best ideas show up mid-walk.",
+     "brain",
+     "WEEK 3"
+    ],
+    [
+     "Day thirty. You don't need motivation anymore. It's just who you are.",
+     "strong",
+     "DAY 30"
+    ],
+    [
+     "Do you walk every day? Yes or no in the comments.",
+     "ask",
+     "YES OR NO?"
+    ]
+   ]
+  }
+ ]
+}
