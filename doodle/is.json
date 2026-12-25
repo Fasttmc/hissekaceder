@@ -340,6 +340,211 @@
      "YES OR NO?"
     ]
    ]
+  },
+  {
+   "id": "tr-telefon",
+   "ses": "tr-TR-AhmetNeural",
+   "hiz": "+4%",
+   "baslik": "Telefonu 30 Gün Bırakırsan Ne Olur?",
+   "satirlar": [
+    [
+     "Telefonunu bir çekmeceye koyuyorsun. Tam otuz gün.",
+     "phone",
+     "30 GÜN TELEFONSUZ"
+    ],
+    [
+     "Birinci gün. Elin kırk kere telefona gidiyor. Beynin küçük bir dopamin için yalvarıyor.",
+     "itch",
+     "1. GÜN"
+    ],
+    [
+     "Üçüncü gün. Sıkılıyorsun. Hem de çok. Aslında bu iyiye işaret.",
+     "bored",
+     "3. GÜN"
+    ],
+    [
+     "Yedinci gün. Etrafını fark etmeye başlıyorsun. Yüzleri, sesleri, kendi düşüncelerini.",
+     "notice",
+     "7. GÜN"
+    ],
+    [
+     "On dördüncü gün. Daha çabuk uyuyorsun. Sabahların telaşlı değil, sakin.",
+     "sleep",
+     "14. GÜN"
+    ],
+    [
+     "Otuzuncu gün. Dikkatin uzadı ve kontrol yeniden sende.",
+     "strong",
+     "30. GÜN"
+    ],
+    [
+     "Sen yapabilir misin? Bir hafta bile? Yorumlara yaz.",
+     "ask",
+     "SEN YAPABİLİR MİSİN?"
+    ]
+   ]
+  },
+  {
+   "id": "tr-sosyal",
+   "ses": "tr-TR-AhmetNeural",
+   "hiz": "+4%",
+   "baslik": "Sosyal Medyayı 30 Gün Silersen Ne Olur?",
+   "satirlar": [
+    [
+     "Bütün sosyal medya uygulamalarını siliyorsun. Otuz gün boyunca.",
+     "phone",
+     "30 GÜN SOSYAL MEDYASIZ"
+    ],
+    [
+     "Birinci gün. Parmağın olmayan uygulamaları arıyor.",
+     "itch",
+     "1. GÜN"
+    ],
+    [
+     "Dördüncü gün. Hayatını başkalarının vitrin hayatıyla kıyaslamayı bırakıyorsun.",
+     "bored",
+     "4. GÜN"
+    ],
+    [
+     "Onuncu gün. Vaktin var. Gerçek, sessiz bir vakit. İzlemek yerine yapmaya başlıyorsun.",
+     "notice",
+     "10. GÜN"
+    ],
+    [
+     "Yirminci gün. Daha iyi uyuyorsun, kafan hafiflemiş.",
+     "sleep",
+     "20. GÜN"
+    ],
+    [
+     "Otuzuncu gün. Aslında pek bir şey kaçırmadığını anlıyorsun.",
+     "strong",
+     "30. GÜN"
+    ],
+    [
+     "Sen kaç gün dayanırdın? Dürüst ol, yorumlara yaz.",
+     "ask",
+     "KAÇ GÜN?"
+    ]
+   ]
+  },
+  {
+   "id": "tr-sikayet",
+   "ses": "tr-TR-AhmetNeural",
+   "hiz": "+4%",
+   "baslik": "30 Gün Hiç Şikâyet Etmezsen Ne Olur?",
+   "satirlar": [
+    [
+     "Kendine tek bir kural koyuyorsun. Şikâyet yok. Otuz gün boyunca.",
+     "write",
+     "30 GÜN ŞİKÂYET YOK"
+    ],
+    [
+     "Birinci gün. Öğlene kadar iki kere şikâyet ettiğini fark ediyorsun.",
+     "bored",
+     "1. GÜN"
+    ],
+    [
+     "Beşinci gün. Etrafındaki herkesin ne kadar çok şikâyet ettiğini görmeye başlıyorsun.",
+     "notice",
+     "5. GÜN"
+    ],
+    [
+     "On ikinci gün. Şikâyet etmek yerine soruyorsun: bunun için ne yapabilirim?",
+     "brain",
+     "12. GÜN"
+    ],
+    [
+     "Yirminci gün. İnsanlar seninle vakit geçirmekten daha çok keyif alıyor.",
+     "calm",
+     "20. GÜN"
+    ],
+    [
+     "Otuzuncu gün. Beynin artık sorun değil, çözüm arıyor.",
+     "strong",
+     "30. GÜN"
+    ],
+    [
+     "En çok neyden şikâyet ediyorsun? Aşağıya yaz.",
+     "ask",
+     "SIRA SENDE"
+    ]
+   ]
+  },
+  {
+   "id": "tr-okuma",
+   "ses": "tr-TR-AhmetNeural",
+   "hiz": "+4%",
+   "baslik": "Her Gün 10 Sayfa Kitap Okursan Ne Olur?",
+   "satirlar": [
+    [
+     "On sayfa. Hepsi bu. Her gün, otuz gün boyunca.",
+     "write",
+     "GÜNDE 10 SAYFA"
+    ],
+    [
+     "Birinci hafta. Yavaş geliyor. Beynin kitap yerine telefonu istiyor.",
+     "itch",
+     "1. HAFTA"
+    ],
+    [
+     "İkinci hafta. Hiç zorlamadan daha uzun odaklanıyorsun.",
+     "notice",
+     "2. HAFTA"
+    ],
+    [
+     "Üçüncü hafta. Aylardır ilk kez bir kitabı bitiriyorsun. Harika bir his.",
+     "strong",
+     "3. HAFTA"
+    ],
+    [
+     "Otuzuncu gün. Üç yüz sayfa. Ekranda asla bulamayacağın fikirler.",
+     "morning",
+     "30. GÜN"
+    ],
+    [
+     "En son hangi kitabı okudun? Yorumlara yaz.",
+     "ask",
+     "SON KİTAP?"
+    ]
+   ]
+  },
+  {
+   "id": "tr-yuruyus",
+   "ses": "tr-TR-AhmetNeural",
+   "hiz": "+4%",
+   "baslik": "Her Gün 30 Dakika Yürürsen Ne Olur?",
+   "satirlar": [
+    [
+     "Otuz dakika yürüyüş. Her gün. Otuz gün boyunca.",
+     "notice",
+     "GÜNDE 30 DAKİKA"
+    ],
+    [
+     "Birinci hafta. Angarya gibi geliyor, bahane arıyorsun.",
+     "tired",
+     "1. HAFTA"
+    ],
+    [
+     "İkinci hafta. Yürüyüş günün en sakin anı oluyor.",
+     "calm",
+     "2. HAFTA"
+    ],
+    [
+     "Üçüncü hafta. Daha net düşünüyorsun. En iyi fikirlerin yürürken geliyor.",
+     "brain",
+     "3. HAFTA"
+    ],
+    [
+     "Otuzuncu gün. Artık motivasyona ihtiyacın yok. Bu senin bir parçan oldu.",
+     "strong",
+     "30. GÜN"
+    ],
+    [
+     "Sen her gün yürüyor musun? Evet mi hayır mı, yaz.",
+     "ask",
+     "EVET Mİ?"
+    ]
+   ]
   }
  ]
 }
