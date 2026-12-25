@@ -156,7 +156,8 @@ def sahne(c, key, t, cap):
     elif k == 'write':
         rrect(c, 260, 900, 560, 620, 20, fill=(1, 1, 1))
         for i in range(4): line(c, [(320, 1020 + i * 110), (320 + min(440, (t * 300 - i * 200)) if t * 300 > i * 200 else 320, 1020 + i * 110)], 6)
-        line(c, [(840, 820), (700, 1150)], 16, col=ORANGE); text(c, 'TOMORROW', 540, 1640, 70, YEL)
+        line(c, [(840, 820), (700, 1150)], 16, col=ORANGE)
+        if 'WRITE' in cap: text(c, 'TOMORROW', 540, 1640, 70, YEL)
     elif k == 'suspect':
         adam(c, X - 200, Y, t, 'normal', 'down', 0.9); adam(c, X + 230, Y, t + 1, 'sad', 'down', 0.9); text(c, '👀', 540, 900, 1)  # yer tutucu
         circ(c, 750, 780, 50, 6, fill=(0.4, 0.8, 0.4))
