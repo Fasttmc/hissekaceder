@@ -1,0 +1,288 @@
+{
+"id": "istanbul1929",
+"ses": "tr-TR-AhmetNeural",
+"hiz": "-4%",
+"stil": "hand-painted storybook illustration, warm muted colors, soft brush texture, detailed, cinematic wide shot, no people, no text, no letters",
+"sahneler": [
+[
+"Yıl 1929. Tarih 6 Ocak. İstanbul gece yarısı bir fırtınayla uyanıyor. Ve bu fırtına tam elli beş gün sürecek.",
+"old Istanbul skyline with mosques and domes in a night blizzard, 1920s",
+"shock",
+"down",
+0.3
+],
+[
+"Vapurlar duracak, tramvaylar duracak, Boğaz'a buz dağları gelecek. Bu, İstanbul'un ölçülmüş en soğuk kışının hikayesi.",
+"Bosphorus strait with floating ice floes, old Istanbul waterfront, grey winter sky",
+"normal",
+"point",
+0.7
+],
+[
+"Birinci bölüm. Sıradan bir kış sanıldı.",
+"old Istanbul street with wooden Ottoman houses, light snow beginning, 1920s",
+"normal",
+"point",
+0.3
+],
+[
+"O yıllarda İstanbul'da evlerin çoğu ahşaptı. Isınmak için soba, mangal ve kömür kullanılırdı.",
+"interior of an old wooden Ottoman house room with a copper brazier and a cast iron stove",
+"normal",
+"hold",
+0.7
+],
+[
+"Kar yağmaya başladığında kimse çok korkmadı. İstanbul kara alışıktı. Ama bu sefer kar durmadı.",
+"old Istanbul neighborhood with wooden houses under falling snow, evening",
+"normal",
+"head",
+0.3
+],
+[
+"Gün geçtikçe sokaklar kapandı. Evlerin önüne yığılan kar, kapıları açılmaz hale getirdi.",
+"narrow cobbled street of old Istanbul buried in deep snow, wooden doors",
+"shock",
+"point",
+0.7
+],
+[
+"İkinci bölüm. Şehir durdu.",
+"empty frozen Istanbul tram tracks covered with snow, old tram stuck",
+"sad",
+"point",
+0.3
+],
+[
+"Tipi yüzünden tramvaylar çalışamadı. Vapurlar iskelelere bağlı kaldı. İstanbul'un iki yakası birbirinden koptu.",
+"old steam ferry boats tied at a snowy wooden pier in Istanbul",
+"sad",
+"down",
+0.7
+],
+[
+"Düşünün. Şehrin bütün ulaşımı denize bağlı. Ve deniz artık kullanılamıyor.",
+"stormy Bosphorus with ferries unable to sail, ice and snow on the shore",
+"shock",
+"head",
+0.3
+],
+[
+"Şehrin dışarıyla bağlantısı da kesildi. Trenler gecikti, yollar kapandı. İstanbul bir adaya dönüştü.",
+"snow covered railway station in 1920s Istanbul with a stopped steam train",
+"sad",
+"point",
+0.7
+],
+[
+"Üçüncü bölüm. Termometre düşüyor.",
+"frosted window with icicles, view of snowy minarets outside",
+"normal",
+"point",
+0.3
+],
+[
+"Soğuk her gün biraz daha arttı. Ve 9 Şubat 1929'da termometreler eksi on altı derecenin altını gösterdi.",
+"old mercury thermometer on a frozen wooden wall, icicles",
+"shock",
+"point",
+0.7
+],
+[
+"Bu, İstanbul'da bugüne kadar ölçülmüş en düşük sıcaklık. Neredeyse yüz yıldır bu rekor kırılamadı.",
+"frozen Istanbul at dawn, everything covered in frost, pale blue light",
+"shock",
+"head",
+0.3
+],
+[
+"Çatılarda buzlar sarktı, çeşmeler dondu. Evlerin içindeki su kapları bile buz tuttu.",
+"frozen marble Ottoman street fountain with long icicles",
+"sad",
+"point",
+0.7
+],
+[
+"Dördüncü bölüm. Boğaz'a buz geliyor.",
+"entrance of the Black Sea into the Bosphorus covered with floating ice, dramatic sky",
+"shock",
+"point",
+0.3
+],
+[
+"Ve sonra kimsenin beklemediği şey oldu. Karadeniz'den Boğaz'a dev buz kütleleri akmaya başladı.",
+"huge ice blocks floating down the Bosphorus strait past old mansions",
+"shock",
+"up",
+0.7
+],
+[
+"Bu buzlar Tuna gibi büyük nehirlerden kopmuş, Karadeniz'e dökülmüş ve akıntıyla İstanbul'a kadar gelmişti.",
+"map-like painterly view of the Black Sea coast in winter with ice along the shores",
+"normal",
+"point",
+0.3
+],
+[
+"Bazıları on, on beş metre genişliğindeydi. Boğaz'ın bazı yerleri ve Haliç'in kıyıları buzla kaplandı.",
+"Golden Horn shoreline covered with ice sheets, old Istanbul houses behind",
+"shock",
+"point",
+0.7
+],
+[
+"İstanbullular kıyıya koşup bu manzarayı izledi. Kimi korktu, kimi hayran kaldı. Bazı gözü pekler buzların üzerine bile çıktı.",
+"Istanbul waterfront promenade with ice covering the sea, snowy trees",
+"shock",
+"head",
+0.3
+],
+[
+"Beşinci bölüm. Yakacak krizi.",
+"empty coal storage shed with a few lumps of coal, snowy yard",
+"sad",
+"point",
+0.7
+],
+[
+"Kış uzadıkça asıl sorun ortaya çıktı: yakacak. Odun ve kömür hızla tükendi.",
+"pile of firewood almost finished next to a snowy wooden house",
+"sad",
+"hold",
+0.3
+],
+[
+"Fiyatlar uçtu. Kömür karaborsaya düştü. Zengin evler ısınırken, fakir mahallelerde insanlar donmamak için birbirine sığındı.",
+"poor neighborhood of old Istanbul in deep snow, small houses with weak smoke",
+"sad",
+"down",
+0.7
+],
+[
+"Pek çok aile tek bir odada yaşamaya başladı. Bütün ev değil, sadece bir oda ısıtılırdı. Mangalın başında, yorganların altında.",
+"cozy single room with a copper brazier and thick quilts, warm glow, dark winter outside",
+"normal",
+"point",
+0.3
+],
+[
+"Altıncı bölüm. İnsanlar nasıl dayandı?",
+"old Istanbul bakery with warm light glowing in a snowy street",
+"normal",
+"point",
+0.7
+],
+[
+"Fırınlar en sıcak yerlerdi. Ekmek kuyrukları uzadı ama fırının önünde beklemek bile insanı ısıtırdı.",
+"traditional stone bakery oven with fresh bread, warm orange light",
+"happy",
+"hold",
+0.3
+],
+[
+"Komşuluk hayat kurtardı. Kömürü olan, olmayanla paylaştı. Sıcak bir çorba, bir kapıdan diğerine taşındı.",
+"steaming pot of soup on a stove in a modest Ottoman house kitchen",
+"happy",
+"hold",
+0.7
+],
+[
+"Salep satıcıları sokakları dolaştı. Bir bardak sıcak salep, o günlerde hem içecek hem ilaçtı.",
+"copper salep vendor's urn steaming on a snowy Istanbul corner, old street",
+"happy",
+"point",
+0.3
+],
+[
+"Ve kat kat giyinmek. Yün çoraplar, kalın paltolar, atkılar. Evde bile kimse paltosunu çıkarmazdı.",
+"wool coats, scarves and knitted socks hanging in an old wooden house hallway",
+"normal",
+"hold",
+0.7
+],
+[
+"Yedinci bölüm. Doğa da zor durumdaydı.",
+"snowy forest edge near Istanbul, birds on bare branches",
+"sad",
+"point",
+0.3
+],
+[
+"Kuşlar dondu, sokak hayvanları sığınacak yer aradı. Balıkçılar haftalarca denize açılamadı.",
+"fishing boats frozen at a snowy small harbor on the Bosphorus",
+"sad",
+"down",
+0.7
+],
+[
+"Birçok İstanbullu kapısının önüne ekmek kırıntısı koydu, hayvanlar için ahırlarını, bodrumlarını açtı.",
+"snowy courtyard of an old Istanbul house with a small open shed, birds",
+"happy",
+"point",
+0.3
+],
+[
+"Sekizinci bölüm. Ve sonunda bahar.",
+"melting snow on old Istanbul rooftops with spring sunlight, blue sky",
+"happy",
+"point",
+0.7
+],
+[
+"Elli beş günün sonunda kar dindi, buzlar erimeye başladı. Vapurlar yeniden düdük çaldı.",
+"steam ferry sailing on the Bosphorus with melting ice, sunny day",
+"happy",
+"up",
+0.3
+],
+[
+"Ama İstanbul o kışı hiç unutmadı. Gazeteler yıllarca 1929 kışını yazdı. Fotoğrafları bugün bile şaşkınlıkla izleniyor.",
+"old Istanbul seaside in early spring, last bits of ice on the shore",
+"normal",
+"head",
+0.7
+],
+[
+"Hatta yirmi beş yıl sonra, 1954'te, Tuna'dan kopan buzlar bir kez daha Boğaz'a geldi. Ama 1929'un soğuk rekoru yine kırılamadı.",
+"Bosphorus covered with floating ice under a grey sky, old mansions",
+"shock",
+"point",
+0.3
+],
+[
+"Son bölüm. Bu hikaye bize ne söylüyor?",
+"calm modern Istanbul at sunset with domes and minarets",
+"normal",
+"point",
+0.7
+],
+[
+"Bugün bir kar yağsa trafik kilitleniyor, marketler boşalıyor. Onlar elli beş gün dayandı. Elektriksiz, doğalgazsız.",
+"snowy old Istanbul street at night with warm glowing windows",
+"normal",
+"head",
+0.3
+],
+[
+"Dayanmalarının sırrı paylaşmaktı. Bir oda, bir mangal, bir tencere çorba. Ve kapısını çalanı geri çevirmemek.",
+"warm room interior with family cushions around a brazier, quilts, night",
+"happy",
+"point",
+0.7
+],
+[
+"Senin ailende 1929 ya da 1954 kışını anlatan biri oldu mu? Yorumlara yaz, hepsini okuyorum.",
+"old family photographs on a wooden table near a window with snow outside",
+"happy",
+"point",
+0.3
+],
+[
+"Böyle merak ettiğin konular için abone ol. Bir sonraki merakta görüşmek üzere.",
+"snowy Istanbul skyline with bright winter sun",
+"happy",
+"up",
+0.5
+]
+]
+}

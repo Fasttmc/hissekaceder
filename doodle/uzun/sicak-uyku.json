@@ -1,0 +1,218 @@
+{
+"id": "sicak-uyku",
+"ses": "tr-TR-AhmetNeural",
+"hiz": "-4%",
+"stil": "hand-painted storybook illustration, warm muted colors, soft brush texture, detailed, cinematic wide shot, no people, no text, no letters",
+"sahneler": [
+[
+"Gece eksi on beş derece. Kalorifer yok, elektrikli battaniye yok. Ama dedelerin sabaha kadar mışıl mışıl uyurdu. Nasıl?",
+"dark frosted village window at night with snowflakes, moonlight",
+"normal",
+"head",
+0.3
+],
+[
+"Bu videoda, elektrikten önce insanların kış gecelerinde sıcak uyumak için kullandığı on eski yöntemi anlatıyorum. Bazılarını bu akşam sen de deneyebilirsin.",
+"cozy old village bedroom with a thick quilt and a small stove glow",
+"happy",
+"point",
+0.7
+],
+[
+"Bir. Yatağı önceden ısıtmak.",
+"old copper bed warming pan with long wooden handle leaning against a bed",
+"normal",
+"point",
+0.3
+],
+[
+"Soğuk bir yatağa girmek en kötüsüdür. Bu yüzden ocakta ısıtılan taşlar ya da tuğlalar bir beze sarılır, yatmadan önce yorganın altına konurdu.",
+"smooth stones heating on the edge of a hearth fire, cloth nearby",
+"normal",
+"hold",
+0.7
+],
+[
+"Bazı evlerde içine köz konan bakır yatak ısıtıcıları vardı. Yatak, insan girmeden önce sıcacık olurdu.",
+"copper warming pan glowing with embers under a quilt, rustic bedroom",
+"happy",
+"point",
+0.3
+],
+[
+"İki. Sıcak su dolu kaplar.",
+"clay water jug and metal canteen near a stove, warm light",
+"normal",
+"point",
+0.7
+],
+[
+"Kaynar su bir metal mataraya ya da kalın bir şişeye doldurulur, beze sarılırdı. Ayak ucuna konulan bu sıcak kap, saatlerce ısı verirdi.",
+"wrapped bottle of hot water at the foot of a bed under a wool blanket",
+"happy",
+"hold",
+0.3
+],
+[
+"Üç. Yün, yün ve yine yün.",
+"thick wool mattress and wool quilts stacked on a wooden bench",
+"normal",
+"point",
+0.7
+],
+[
+"Döşekler ve yorganlar koyun yününden yapılırdı. Yün, havayı içinde tutar ve vücut ısısını geri yansıtır. Pamuktan çok daha sıcaktır.",
+"close view of fluffy raw sheep wool in baskets, rustic room",
+"happy",
+"point",
+0.3
+],
+[
+"Önemli bir sır da şuydu: altına da yün sermek. Çünkü soğuk sadece yukarıdan değil, en çok yerden gelir.",
+"village floor with layered rugs, felt and wool mattress, warm lamp",
+"normal",
+"point",
+0.7
+],
+[
+"Dört. Küçük oda, sıcak oda.",
+"small low-ceilinged village bedroom with tiny window and stove",
+"normal",
+"point",
+0.3
+],
+[
+"Kışın büyük odalar kapatılır, herkes en küçük odada yatardı. Çünkü küçük odayı ısıtmak kolaydı ve ısı kaçmazdı.",
+"closed door of a large cold room, frost, hallway of a village house",
+"normal",
+"head",
+0.7
+],
+[
+"Beş. Aile bir arada.",
+"several floor beds with quilts side by side in a cozy village room",
+"happy",
+"point",
+0.3
+],
+[
+"Bütün aile aynı odada, yan yana yatardı. Her insan bir soba gibi ısı verir. Beş kişinin yattığı oda, kendi kendini ısıtırdı.",
+"family floor bedding with colorful quilts in a warm room, oil lamp",
+"happy",
+"hold",
+0.7
+],
+[
+"Altı. Başını örtmek.",
+"knitted wool hat and nightcap on a wooden peg next to a bed",
+"normal",
+"point",
+0.3
+],
+[
+"Vücut ısısının önemli bir kısmı baştan kaçar. Bu yüzden insanlar örgü takke ya da başörtüsüyle uyurdu. Dedelerin uyku takkesi boşuna değildi.",
+"old knitted nightcaps and wool socks laid on a quilt",
+"happy",
+"head",
+0.7
+],
+[
+"Yedi. Cereyanı kesmek.",
+"old wooden door with a fabric draft stopper on the floor, winter",
+"normal",
+"point",
+0.3
+],
+[
+"Kapı altına kalın bir minder ya da sarılmış bir kilim konurdu. Pencerelerin kenarına bez tıkanır, kalın perdeler çekilirdi. Soğuk, en küçük delikten girer.",
+"small window covered with a thick woven curtain, frost outside",
+"normal",
+"hold",
+0.7
+],
+[
+"Yatak da dış duvardan uzağa konurdu. Çünkü dış duvar gece buz gibi olur ve yanındaki her şeyi soğutur.",
+"bed placed in the middle of a room away from a cold stone wall",
+"normal",
+"point",
+0.3
+],
+[
+"Sekiz. Kürsü altında uyumak.",
+"low table covered with a huge quilt over a floor brazier, cozy room",
+"happy",
+"point",
+0.7
+],
+[
+"Tandır ya da mangalın üstüne konan masa ve kocaman yorgan, gece de ısıtırdı. Aile ayaklarını kürsüye uzatıp uyurdu. Ama bunun bir kuralı vardı.",
+"glowing embers in a brazier under a table, quilt edge, warm light",
+"normal",
+"hold",
+0.3
+],
+[
+"Ateş tamamen köze dönmeden ve iyice küllenmeden yatılmazdı. Çünkü kapalı odada yanan ateş tehlikelidir. Odanın hava alması mutlaka sağlanırdı.",
+"covered embers under ash in a brazier, small ventilation opening in a wall",
+"shock",
+"point",
+0.7
+],
+[
+"Dokuz. Ahırın üstündeki oda.",
+"two-story village house with warm stable below, snowy night",
+"normal",
+"point",
+0.3
+],
+[
+"Bazı köylerde yatak odası ahırın üstündeydi. Hayvanların sıcaklığı tahta tabandan yukarı çıkar, odayı bütün gece ılık tutardı.",
+"cows resting in a warm stable under wooden floor beams, hay, lantern",
+"happy",
+"point",
+0.7
+],
+[
+"On. Mideyi ısıtmak.",
+"steaming bowl of soup and a glass of molasses on a wooden tray",
+"happy",
+"point",
+0.3
+],
+[
+"Yatmadan önce sıcak bir çorba içilir, bir kaşık pekmez yenirdi. Vücut yemeği sindirirken ısı üretir. Aç karnına yatmak, soğuk bir gece demekti.",
+"village kitchen with tarhana soup in a copper pot, warm firelight",
+"happy",
+"hold",
+0.7
+],
+[
+"Ve bir bonus: ayakları sıcak tutmak. El örgüsü yün çoraplarla yatılırdı. Ayaklar ısınınca bütün vücut rahatlar ve uyku kolay gelir.",
+"pair of colorful hand-knitted wool socks on a quilt",
+"happy",
+"point",
+0.3
+],
+[
+"Gördüğün gibi hiçbiri pahalı değil. Hepsi akıl, tecrübe ve biraz da emekle yapılmış.",
+"peaceful snowy village at night with warm glowing windows",
+"normal",
+"head",
+0.7
+],
+[
+"Bunlardan hangisini biliyordun? Senin ailende başka bir yöntem var mıydı? Yorumlara yaz.",
+"cozy bedroom with quilt, wool socks and a dim lamp",
+"happy",
+"point",
+0.3
+],
+[
+"Böyle merak ettiğin konular için abone ol. İyi geceler, sıcak uykular.",
+"calm snowy night village under the stars",
+"happy",
+"up",
+0.5
+]
+]
+}
