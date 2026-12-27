@@ -178,6 +178,8 @@ def sahne(c, key, t, cap):
     elif k == 'coffee':
         adam(c, X - 150, Y, t, 'happy', 'hold'); rrect(c, 700, 1050, 160, 180, 20, fill=(1, 1, 1)); gunes(c, 830, 650, t * 0.3)
         for i in range(3): line(c, [(730 + i * 45, 1020), (745 + i * 45, 960 - math.sin(t * 3 + i) * 10)], 5, col=(0.5, 0.5, 0.5))
+    elif k in ('shock', 'happy', 'sad'):
+        adam(c, X, Y, t, k, {'shock': 'head', 'happy': 'up', 'sad': 'down'}[k])
     else:
         adam(c, X, Y, t, 'normal', 'down')
     # başlık kartı
