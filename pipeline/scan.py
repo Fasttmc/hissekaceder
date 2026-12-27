@@ -362,6 +362,9 @@ def process(sym: str, base: dict, usd, refresh: bool, yip: set[str]) -> dict:
     s["borc_ozkaynak"] = round(bm["total_liab"] / eq, 2) if (bm.get("total_liab") is not None and eq and eq > 0) else None
     s["net_borc"] = (fd or 0) - ((bm.get("cash") or 0) + (bm.get("fin_inv") or 0)) if bm.get("cash") is not None else None
     s["bedelsiz_kat"] = bedelsiz_potansiyel(bm)
+    cy2 = s.get("ceyrek") or {}
+    n_c = len([x for x in (cy2.get("satis") or []) if x])
+    s["pd_satis"] = round(s["pd_mn"] * 1e6 / (cy2["satis_kum"] * 4 / n_c), 2) if (s.get("pd_mn") and cy2.get("satis_kum") and n_c and cy2["satis_kum"] > 0) else None  # piyasa değeri / yıllık satış
     s.update(opportunity(s))
     return {"ozet": s, "seri": seri}
 
@@ -369,7 +372,7 @@ def process(sym: str, base: dict, usd, refresh: bool, yip: set[str]) -> dict:
 def compact(s: dict) -> dict:
     keys = ["kod", "ad", "sektor", "pazar", "fiyat", "pd_mn", "pddd", "fk", "roe", "dusus", "dusus_usd",
             "borc_ozkaynak", "bedelsiz_kat", "yip", "banka", "puan", "not", "etiketler", "riskler",
-            "toparlanma", "ytd_net", "finans", "halka_aciklik"]
+            "toparlanma", "ytd_net", "finans", "halka_aciklik", "pd_usd_mn", "pd_satis"]
     o = {k: s.get(k) for k in keys}
     hb = s.get("hisse_basi") or {}
     o["defter"] = hb.get("defter")

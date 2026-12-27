@@ -94,8 +94,14 @@ function liste() {
     l = HISSE.filter(h => h.toparlanma && !(h.riskler || []).length && !h.banka && !h.yip && h.pddd > 0 && h.pddd < 1
       && (h.dusus_usd ?? 0) >= 70 && (h.borc_ozkaynak ?? 9) < 1.5).sort((a, b) => b.dusus_usd - a.dusus_usd);
   }
+  if (filtre.tip === "yaprak") {  // sadece yönetici: YAPRK mantığı - ürünü pahalandı (satışı TL'de katlandı) ama hisse dolar bazında dipte; küçük, kârlı, borçsuz
+    l = HISSE.filter(h => !h.banka && !h.finans && !h.yip && h.sektor !== "Mali Kuruluşlar" && !/GYO|GAY/.test((h.ad || "").toLocaleUpperCase("tr"))
+      && h.fk > 0 && (h.ytd_net ?? 0) > 0 && (h.borc_ozkaynak ?? 9) < 0.8 && h.pddd > 0 && h.pddd <= 1.5
+      && (h.dusus_usd ?? 0) >= 70 && (h.pd_usd_mn ?? 999) <= 200 && h.pd_satis > 0 && h.pd_satis <= 0.6)
+      .sort((a, b) => (b.toparlanma - a.toparlanma) || a.pd_satis - b.pd_satis);
+  }
   if (filtre.tip === "takip") { const t = TAKIP || store.get("takip", VARSAYILAN_TAKIP); l = l.filter(h => t.includes(h.kod)); }
-  const chips = [["hepsi","En yüksek puan"],["ucuz","PD/DD < 1"],["nakit","Net nakitli"],["dusen","Zirveden %70+ düşmüş"],["bedelsiz","Bedelsiz potansiyeli"],["pahali","Aşırı pahalılar"],["takip","Takip listem"]].concat(UYE_BILGI && UYE_BILGI.yonetici ? [["dip","🔒 Dibe vuranlar"],["dipbed","🔒 Dip + bedelsiz"],["radar","🔒 Toparlanma radarı"]] : [])
+  const chips = [["hepsi","En yüksek puan"],["ucuz","PD/DD < 1"],["nakit","Net nakitli"],["dusen","Zirveden %70+ düşmüş"],["bedelsiz","Bedelsiz potansiyeli"],["pahali","Aşırı pahalılar"],["takip","Takip listem"]].concat(UYE_BILGI && UYE_BILGI.yonetici ? [["dip","🔒 Dibe vuranlar"],["yaprak","🔒 Yaprak profili"],["dipbed","🔒 Dip + bedelsiz"],["radar","🔒 Toparlanma radarı"]] : [])
     .map(([k, a]) => `<button class="chip ${filtre.tip === k ? "on" : ""}" data-tip="${k}">${a}</button>`).join("");
   $("#app").innerHTML = `
     <h1>Bugün hangi hisse kaç eder?</h1>
