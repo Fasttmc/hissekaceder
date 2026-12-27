@@ -725,6 +725,766 @@
      "SIRA SENDE"
     ]
    ]
+  },
+  {
+   "id": "bilgi-flamingo",
+   "ses": "tr-TR-AhmetNeural",
+   "hiz": "+6%",
+   "baslik": "Flamingolar Neden Pembe? 🦩",
+   "satirlar": [
+    [
+     "Flamingolar aslında pembe doğmaz. Yavruları gri ve beyazdır.",
+     "big",
+     "PEMBE DEĞİL Mİ?"
+    ],
+    [
+     "Peki o pembe renk nereden geliyor? Cevap tabağında.",
+     "brain",
+     "SIR YEMEKTE"
+    ],
+    [
+     "Flamingolar küçük karidesler ve algler yer. Bunlarda turuncu kırmızı boyalar var.",
+     "one",
+     "KARİDES VE ALG"
+    ],
+    [
+     "Bu boyalar vücutta birikir ve tüyleri yavaş yavaş pembeye boyar.",
+     "two",
+     "YAVAŞ YAVAŞ PEMBE"
+    ],
+    [
+     "Eğer bu yiyecekleri yemezse rengi zamanla solar ve beyazlaşır.",
+     "three",
+     "YEMEZSE SOLAR"
+    ],
+    [
+     "Bunu biliyor muydun? Yorumlara yaz.",
+     "ask",
+     "BİLİYOR MUYDUN?"
+    ]
+   ]
+  },
+  {
+   "id": "bilgi-ari",
+   "ses": "tr-TR-AhmetNeural",
+   "hiz": "+6%",
+   "baslik": "Bir Arı Ömründe Ne Kadar Bal Yapar? 🐝",
+   "satirlar": [
+    [
+     "Bir arı bütün ömrü boyunca ne kadar bal yapar sence? Cevap seni şaşırtacak.",
+     "big",
+     "TAHMİN ET"
+    ],
+    [
+     "Bir kavanoz mu? Bir bardak mı? Hayır.",
+     "itch",
+     "DAHA AZ"
+    ],
+    [
+     "Bir işçi arı ömrü boyunca bir çay kaşığının sadece on ikide biri kadar bal yapar.",
+     "shock",
+     "1/12 ÇAY KAŞIĞI"
+    ],
+    [
+     "Yani kahvaltıda yediğin bir kaşık bal, yüzlerce arının bütün hayatı demek.",
+     "notice",
+     "YÜZLERCE ARI"
+    ],
+    [
+     "Bir dahaki sefere bal yerken bunu hatırla.",
+     "calm",
+     "DEĞERİNİ BİL"
+    ],
+    [
+     "Bunu biliyor muydun? Yorumlara yaz.",
+     "ask",
+     "BİLİYOR MUYDUN?"
+    ]
+   ]
+  },
+  {
+   "id": "bilgi-muz",
+   "ses": "tr-TR-AhmetNeural",
+   "hiz": "+6%",
+   "baslik": "Muz Radyoaktif mi? 🍌",
+   "satirlar": [
+    [
+     "Mutfağındaki muz aslında biraz radyoaktif. Şaka değil.",
+     "big",
+     "RADYOAKTİF MUZ"
+    ],
+    [
+     "Muzda bol potasyum var. Potasyumun çok küçük bir kısmı doğal olarak radyoaktiftir.",
+     "brain",
+     "POTASYUM"
+    ],
+    [
+     "Ama korkma. Bu miktar o kadar küçük ki hiçbir zararı yok.",
+     "calm",
+     "ZARARSIZ"
+    ],
+    [
+     "Hatta bilim insanları bu yüzden muz eşdeğeri diye şaka bir ölçü bile kullanır.",
+     "notice",
+     "MUZ EŞDEĞERİ"
+    ],
+    [
+     "Yani muz yemeye devam. Sadece artık daha ilginç bir meyve.",
+     "coffee",
+     "AFİYET OLSUN"
+    ],
+    [
+     "Bunu biliyor muydun? Yorumlara yaz.",
+     "ask",
+     "BİLİYOR MUYDUN?"
+    ]
+   ]
+  },
+  {
+   "id": "bilgi-fil",
+   "ses": "tr-TR-AhmetNeural",
+   "hiz": "+6%",
+   "baslik": "Filler Neden Zıplayamaz? 🐘",
+   "satirlar": [
+    [
+     "Dünyada zıplayamayan tek büyük kara hayvanlarından biri: fil.",
+     "big",
+     "FİL ZIPLAYAMAZ"
+    ],
+    [
+     "Bir yetişkin fil birkaç ton ağırlığındadır.",
+     "one",
+     "TONLARCA AĞIRLIK"
+    ],
+    [
+     "Bacak kemikleri dimdik ve ağırlığı taşımak için yapılmıştır. Yaylanacak esneklik yok.",
+     "two",
+     "DİMDİK BACAKLAR"
+    ],
+    [
+     "Ayrıca fil yürürken bile her zaman en az bir ayağını yerde tutar.",
+     "three",
+     "BİR AYAK HEP YERDE"
+    ],
+    [
+     "Ama zıplayamasa da saatte yirmi beş kilometre hızla koşabilir.",
+     "shock",
+     "YİNE DE HIZLI"
+    ],
+    [
+     "Bunu biliyor muydun? Yorumlara yaz.",
+     "ask",
+     "BİLİYOR MUYDUN?"
+    ]
+   ]
+  },
+  {
+   "id": "bilgi-kalp",
+   "ses": "tr-TR-AhmetNeural",
+   "hiz": "+6%",
+   "baslik": "Kalbin Bir Günde Kaç Kez Atar? ❤️",
+   "satirlar": [
+    [
+     "Şu an bu videoyu izlerken kalbin durmadan çalışıyor. Peki bir günde kaç kez atıyor?",
+     "big",
+     "TAHMİN ET"
+    ],
+    [
+     "Dakikada yaklaşık yetmiş kez.",
+     "one",
+     "DAKİKADA 70"
+    ],
+    [
+     "Bu da günde yaklaşık yüz bin vuruş demek.",
+     "two",
+     "GÜNDE 100 BİN"
+    ],
+    [
+     "Bir yılda otuz milyondan fazla. Hiç tatil yapmadan.",
+     "three",
+     "YILDA 30 MİLYON+"
+    ],
+    [
+     "Bugün kalbine bir teşekkür borçlusun.",
+     "calm",
+     "TEŞEKKÜRLER KALP"
+    ],
+    [
+     "Bunu biliyor muydun? Yorumlara yaz.",
+     "ask",
+     "BİLİYOR MUYDUN?"
+    ]
+   ]
+  },
+  {
+   "id": "bilgi-bulut",
+   "ses": "tr-TR-AhmetNeural",
+   "hiz": "+6%",
+   "baslik": "Bir Bulut Kaç Ton Gelir? ☁️",
+   "satirlar": [
+    [
+     "Gökyüzündeki pamuk gibi bulutlar sence ne kadar ağır?",
+     "big",
+     "BİR BULUT KAÇ TON?"
+    ],
+    [
+     "Hafif görünüyorlar ama içleri milyonlarca minik su damlasıyla dolu.",
+     "brain",
+     "SU DAMLALARI"
+    ],
+    [
+     "Orta boy beyaz bir bulutun içindeki su, yaklaşık beş yüz ton gelir.",
+     "shock",
+     "500 TON"
+    ],
+    [
+     "Bu, yaklaşık yüz filin ağırlığı kadar.",
+     "notice",
+     "100 FİL KADAR"
+    ],
+    [
+     "Peki neden düşmüyor? Çünkü damlalar çok küçük ve havada süzülüyor.",
+     "calm",
+     "DAMLALAR ÇOK KÜÇÜK"
+    ],
+    [
+     "Bunu biliyor muydun? Yorumlara yaz.",
+     "ask",
+     "BİLİYOR MUYDUN?"
+    ]
+   ]
+  },
+  {
+   "id": "tr-tesekkur",
+   "ses": "tr-TR-AhmetNeural",
+   "hiz": "+6%",
+   "baslik": "30 Gün Her Gün Teşekkür Edersen Ne Olur? 🙏",
+   "satirlar": [
+    [
+     "Otuz gün boyunca her akşam bugün teşekkür ettiğin üç şeyi yazıyorsun.",
+     "write",
+     "30 GÜN TEŞEKKÜR"
+    ],
+    [
+     "Birinci hafta. Zorlanıyorsun. Aklına hep aynı şeyler geliyor.",
+     "itch",
+     "1. HAFTA"
+    ],
+    [
+     "İkinci hafta. Gün içinde güzel şeyleri fark etmeye başlıyorsun. Çünkü akşam yazacaksın.",
+     "notice",
+     "2. HAFTA"
+    ],
+    [
+     "Üçüncü hafta. Şikâyet etmek yerine aramaya başlıyorsun.",
+     "brain",
+     "3. HAFTA"
+    ],
+    [
+     "Otuzuncu gün. Hayatın değişmedi ama ona bakışın değişti.",
+     "calm",
+     "30. GÜN"
+    ],
+    [
+     "Bugün neye teşekkür ediyorsun? Yorumlara yaz.",
+     "ask",
+     "SIRA SENDE"
+    ]
+   ]
+  },
+  {
+   "id": "tr-para",
+   "ses": "tr-TR-AhmetNeural",
+   "hiz": "+6%",
+   "baslik": "Her Gün 20 Lira Biriktirirsen Ne Olur? 💰",
+   "satirlar": [
+    [
+     "Her gün sadece yirmi lira kenara koyuyorsun. Çok küçük bir para.",
+     "write",
+     "GÜNDE 20 LİRA"
+    ],
+    [
+     "Bir hafta sonra yüz kırk lira. Fark etmiyorsun bile.",
+     "one",
+     "1 HAFTA"
+    ],
+    [
+     "Bir ay sonra altı yüz lira. Bir alışkanlık oluşmaya başladı.",
+     "two",
+     "1 AY"
+    ],
+    [
+     "Bir yıl sonra yedi bin lirayı geçiyor. Hiç zorlanmadan.",
+     "three",
+     "1 YIL"
+    ],
+    [
+     "Asıl kazanç para değil. Kendine söz verip tutmayı öğrendin.",
+     "strong",
+     "ASIL KAZANÇ"
+    ],
+    [
+     "Sen her gün ne kadar biriktirirsin? Yorumlara yaz.",
+     "ask",
+     "SIRA SENDE"
+    ]
+   ]
+  },
+  {
+   "id": "tr-sessiz10",
+   "ses": "tr-TR-AhmetNeural",
+   "hiz": "+6%",
+   "baslik": "Her Gün 10 Dakika Sessiz Oturursan Ne Olur? 🧘",
+   "satirlar": [
+    [
+     "Her gün on dakika. Telefon yok, müzik yok, sadece sessizlik.",
+     "calm",
+     "10 DAKİKA SESSİZLİK"
+    ],
+    [
+     "Birinci gün. Bu on dakika bitmek bilmiyor. Kafan durmadan konuşuyor.",
+     "itch",
+     "1. GÜN"
+    ],
+    [
+     "Birinci hafta. Düşüncelerin yavaşlamaya başlıyor.",
+     "brain",
+     "1. HAFTA"
+    ],
+    [
+     "İkinci hafta. Gün içinde sinirlendiğinde bir saniye durabildiğini fark ediyorsun.",
+     "notice",
+     "2. HAFTA"
+    ],
+    [
+     "Bir ay sonra o on dakika, günün en sevdiğin anı oluyor.",
+     "happy",
+     "1 AY"
+    ],
+    [
+     "Sen sessizliğe kaç dakika dayanırsın? Yorumlara yaz.",
+     "ask",
+     "SIRA SENDE"
+    ]
+   ]
+  },
+  {
+   "id": "tr-kiyas",
+   "ses": "tr-TR-AhmetNeural",
+   "hiz": "+6%",
+   "baslik": "30 Gün Kimseyle Kıyaslamazsan Ne Olur?",
+   "satirlar": [
+    [
+     "Otuz gün boyunca kendini kimseyle kıyaslamamaya karar veriyorsun.",
+     "write",
+     "30 GÜN KIYAS YOK"
+    ],
+    [
+     "Birinci gün. Telefonu açıyorsun ve herkes senden mutlu görünüyor.",
+     "phone",
+     "1. GÜN"
+    ],
+    [
+     "Beşinci gün. O fotoğrafların sadece en güzel anlar olduğunu hatırlıyorsun.",
+     "notice",
+     "5. GÜN"
+    ],
+    [
+     "On beşinci gün. Tek kıyasladığın kişi dünkü sen oluyor.",
+     "brain",
+     "15. GÜN"
+    ],
+    [
+     "Otuzuncu gün. Daha az kıskançlık, daha çok huzur.",
+     "calm",
+     "30. GÜN"
+    ],
+    [
+     "En çok kiminle kıyaslıyorsun kendini? Kalp bırak.",
+     "ask",
+     "SIRA SENDE"
+    ]
+   ]
+  },
+  {
+   "id": "en-partyline",
+   "ses": "en-US-AndrewNeural",
+   "hiz": "+0%",
+   "baslik": "Your Neighbors Could Hear Your Phone Calls 📞 #BackInTheDay",
+   "satirlar": [
+    [
+     "Back in the day, many families did not have their own phone line.",
+     "big",
+     "NO PRIVATE LINE"
+    ],
+    [
+     "You shared a party line with your neighbors. Each house had its own ring.",
+     "phone",
+     "THE PARTY LINE"
+    ],
+    [
+     "When you picked up, someone else might already be talking.",
+     "shock",
+     "SOMEONE'S ON!"
+    ],
+    [
+     "And yes, nosy neighbors listened in on everybody's business.",
+     "notice",
+     "EVERYONE LISTENED"
+    ],
+    [
+     "You learned to keep calls short and secrets off the phone.",
+     "calm",
+     "KEEP IT SHORT"
+    ],
+    [
+     "Did your family have a party line? Tell us below.",
+     "ask",
+     "REMEMBER?"
+    ]
+   ]
+  },
+  {
+   "id": "en-milkman",
+   "ses": "en-US-AndrewNeural",
+   "hiz": "+0%",
+   "baslik": "The Milkman Came to Your Door 🥛 #BackInTheDay",
+   "satirlar": [
+    [
+     "Back in the day, milk did not come from the store. It came to your front porch.",
+     "big",
+     "THE MILKMAN"
+    ],
+    [
+     "Early every morning the milkman left glass bottles by the door.",
+     "one",
+     "GLASS BOTTLES"
+    ],
+    [
+     "You put the empty bottles out, sometimes with a little note for extra cream or butter.",
+     "two",
+     "LEAVE A NOTE"
+    ],
+    [
+     "In winter the milk could freeze and push the cap right off the bottle.",
+     "three",
+     "FROZEN MILK"
+    ],
+    [
+     "Everyone knew their milkman by name.",
+     "happy",
+     "BY NAME"
+    ],
+    [
+     "Did a milkman come to your house? Tell us below.",
+     "ask",
+     "REMEMBER?"
+    ]
+   ]
+  },
+  {
+   "id": "en-drivein",
+   "ses": "en-US-AndrewNeural",
+   "hiz": "+0%",
+   "baslik": "Remember the Drive-In Movie? 🚗🎬 #BackInTheDay",
+   "satirlar": [
+    [
+     "Back in the day, Friday night meant one thing: the drive-in.",
+     "big",
+     "DRIVE-IN NIGHT"
+    ],
+    [
+     "You parked in rows facing a giant screen under the stars.",
+     "night",
+     "UNDER THE STARS"
+    ],
+    [
+     "A metal speaker hung on your car window. The sound was terrible, and nobody cared.",
+     "notice",
+     "THE WINDOW SPEAKER"
+    ],
+    [
+     "Kids came in pajamas and fell asleep in the back seat.",
+     "sleep",
+     "PAJAMAS ON"
+    ],
+    [
+     "And sometimes people drove off with the speaker still attached.",
+     "shock",
+     "OOPS!"
+    ],
+    [
+     "What was the last movie you saw at a drive-in?",
+     "ask",
+     "REMEMBER?"
+    ]
+   ]
+  },
+  {
+   "id": "en-rotary",
+   "ses": "en-US-AndrewNeural",
+   "hiz": "+0%",
+   "baslik": "Dialing a Phone Took Patience ☎️ #BackInTheDay",
+   "satirlar": [
+    [
+     "Back in the day, you did not tap a phone number. You dialed it.",
+     "big",
+     "ROTARY PHONE"
+    ],
+    [
+     "You put your finger in the hole and turned the dial all the way around.",
+     "one",
+     "TURN THE DIAL"
+    ],
+    [
+     "Then you waited for it to spin back before the next number.",
+     "two",
+     "WAIT FOR IT"
+    ],
+    [
+     "The number zero took the longest. A number full of nines and zeros felt like forever.",
+     "three",
+     "ZERO TOOK FOREVER"
+    ],
+    [
+     "And if you slipped, you started all over again.",
+     "itch",
+     "START OVER"
+    ],
+    [
+     "What was your family's phone number? Do you still remember it?",
+     "ask",
+     "REMEMBER?"
+    ]
+   ]
+  },
+  {
+   "id": "en-cartoons",
+   "ses": "en-US-AndrewNeural",
+   "hiz": "+0%",
+   "baslik": "Saturday Morning Cartoons Were Sacred 📺 #BackInTheDay",
+   "satirlar": [
+    [
+     "Back in the day, cartoons were not on all the time. They were on Saturday morning.",
+     "big",
+     "SATURDAY MORNING"
+    ],
+    [
+     "Kids woke up early, even earlier than on school days.",
+     "alarm",
+     "UP EARLY"
+    ],
+    [
+     "A big bowl of sugary cereal, sitting way too close to the TV.",
+     "coffee",
+     "CEREAL TIME"
+    ],
+    [
+     "Miss it and you had to wait a whole week.",
+     "sad",
+     "WAIT A WEEK"
+    ],
+    [
+     "By noon it was over, and Mom sent you outside to play.",
+     "happy",
+     "GO OUTSIDE"
+    ],
+    [
+     "What was your favorite Saturday cartoon?",
+     "ask",
+     "REMEMBER?"
+    ]
+   ]
+  },
+  {
+   "id": "en-streetlights",
+   "ses": "en-US-AndrewNeural",
+   "hiz": "+0%",
+   "baslik": "Be Home When the Streetlights Come On 💡 #BackInTheDay",
+   "satirlar": [
+    [
+     "Back in the day, there was only one rule for summer: be home when the streetlights come on.",
+     "big",
+     "THE ONE RULE"
+    ],
+    [
+     "No cell phones. Parents had no idea where you were all day.",
+     "phone",
+     "NO PHONES"
+    ],
+    [
+     "You rode bikes, built forts and played until dark.",
+     "happy",
+     "PLAY ALL DAY"
+    ],
+    [
+     "The moment those lights flickered on, every kid on the street ran home.",
+     "night",
+     "RUN HOME"
+    ],
+    [
+     "And if you were late, the whole neighborhood heard your name being called.",
+     "shock",
+     "YOU'RE LATE!"
+    ],
+    [
+     "Did your parents have this rule too?",
+     "ask",
+     "REMEMBER?"
+    ]
+   ]
+  },
+  {
+   "id": "en-gasstation",
+   "ses": "en-US-AndrewNeural",
+   "hiz": "+0%",
+   "baslik": "When Gas Stations Did Everything For You ⛽ #BackInTheDay",
+   "satirlar": [
+    [
+     "Back in the day, you never pumped your own gas.",
+     "big",
+     "FULL SERVICE"
+    ],
+    [
+     "You pulled in, a bell rang, and an attendant ran out to your car.",
+     "notice",
+     "DING DING"
+    ],
+    [
+     "He filled the tank, checked your oil and washed your windshield.",
+     "one",
+     "OIL AND WINDOWS"
+    ],
+    [
+     "He even checked the air in your tires. All with a smile.",
+     "two",
+     "TIRES TOO"
+    ],
+    [
+     "Some stations handed out free glasses or dishes just for filling up.",
+     "three",
+     "FREE GIFTS"
+    ],
+    [
+     "Do you miss full service gas stations?",
+     "ask",
+     "REMEMBER?"
+    ]
+   ]
+  },
+  {
+   "id": "en-signoff",
+   "ses": "en-US-AndrewNeural",
+   "hiz": "+0%",
+   "baslik": "When TV Went to Sleep at Night 📺🌙 #BackInTheDay",
+   "satirlar": [
+    [
+     "Back in the day, TV did not run all night.",
+     "big",
+     "TV SIGNED OFF"
+    ],
+    [
+     "Late at night, the station played the national anthem and said good night.",
+     "night",
+     "GOOD NIGHT"
+    ],
+    [
+     "Then came the test pattern, or just gray static and a hiss.",
+     "notice",
+     "THE TEST PATTERN"
+    ],
+    [
+     "If you couldn't sleep, there was nothing left to watch.",
+     "tired",
+     "NOTHING ON"
+    ],
+    [
+     "So people read a book, or finally went to bed.",
+     "sleep",
+     "GO TO BED"
+    ],
+    [
+     "Do you remember the test pattern?",
+     "ask",
+     "REMEMBER?"
+    ]
+   ]
+  },
+  {
+   "id": "en-greenstamps",
+   "ses": "en-US-AndrewNeural",
+   "hiz": "+0%",
+   "baslik": "Grandma's Green Stamp Books 📗 #BackInTheDay",
+   "satirlar": [
+    [
+     "Back in the day, shopping came with a bonus: little green stamps.",
+     "big",
+     "GREEN STAMPS"
+    ],
+    [
+     "Grocery stores and gas stations gave you stamps with every purchase.",
+     "one",
+     "WITH EVERY PURCHASE"
+    ],
+    [
+     "At home you licked them and stuck them into little books.",
+     "two",
+     "LICK AND STICK"
+    ],
+    [
+     "Full books could be traded for toasters, lamps or even furniture.",
+     "three",
+     "TRADE THEM IN"
+    ],
+    [
+     "Some families saved for years for one special gift.",
+     "happy",
+     "WORTH THE WAIT"
+    ],
+    [
+     "Did your family save green stamps?",
+     "ask",
+     "REMEMBER?"
+    ]
+   ]
+  },
+  {
+   "id": "en-encyclopedia",
+   "ses": "en-US-AndrewNeural",
+   "hiz": "+0%",
+   "baslik": "The Encyclopedia Salesman Knocked on Your Door 📚 #BackInTheDay",
+   "satirlar": [
+    [
+     "Back in the day, there was no internet. Knowledge came door to door.",
+     "big",
+     "NO INTERNET"
+    ],
+    [
+     "Encyclopedia salesmen visited homes selling whole sets of books.",
+     "notice",
+     "KNOCK KNOCK"
+    ],
+    [
+     "Families paid them off month by month, like a car.",
+     "write",
+     "MONTHLY PAYMENTS"
+    ],
+    [
+     "Those heavy books sat proudly on the living room shelf.",
+     "calm",
+     "THE SHELF"
+    ],
+    [
+     "And for school reports, every kid copied straight from them.",
+     "brain",
+     "SCHOOL REPORTS"
+    ],
+    [
+     "Did your family own a set of encyclopedias?",
+     "ask",
+     "REMEMBER?"
+    ]
+   ]
   }
  ]
 }

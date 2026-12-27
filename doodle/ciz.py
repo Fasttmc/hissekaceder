@@ -189,6 +189,7 @@ def main(vid):
     DIL = 'tr' if vid.startswith('tr-') else 'en'
     js = json.load(open(os.path.join(KOK, 'is.json'), encoding='utf-8'))
     v = next(x for x in js['videolar'] if x['id'] == vid)
+    DIL = 'tr' if v.get('ses', '').startswith('tr') else 'en'
     sd = os.path.join(KOK, 'ses', vid); os.makedirs(os.path.join(KOK, 'cikti'), exist_ok=True)
     parcalar = [(s, os.path.join(sd, f'{i:02d}.mp3')) for i, s in enumerate(v['satirlar'])]
     durs = [sure(m) + 0.25 for _, m in parcalar]
