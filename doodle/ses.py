@@ -7,5 +7,9 @@ async def main():
         for i, s in enumerate(v['satirlar']):
             out = f"{d}/{i:02d}.mp3"
             if os.path.exists(out): continue
-            await edge_tts.Communicate(s[0], v.get('ses', js['ses']), rate=v.get('hiz', js.get('hiz', '+0%'))).save(out); print('ok', out)
+            for k in range(3):
+                try:
+                    await edge_tts.Communicate(s[0], v.get('ses', js['ses']), rate=v.get('hiz', js.get('hiz', '+0%'))).save(out); print('ok', out); break
+                except Exception as e:
+                    print('hata', out, e); await asyncio.sleep(5)
 asyncio.run(main())
