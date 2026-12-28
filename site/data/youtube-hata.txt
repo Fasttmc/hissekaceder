@@ -1,1 +1,1 @@
-HATA 2026-12-25 YouTube yükleme hatası: HTTP Error 400: Bad Request
+HATA 2026-12-28 YouTube yükleme hatası: HTTP Error 400: Bad Request
