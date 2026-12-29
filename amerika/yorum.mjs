@@ -63,6 +63,22 @@ try {
   let medya = [], sayfa = await get(`${hesap}/media`, { fields: 'id,caption,comments_count', limit: 100 });
   for (let i = 0; i < 5; i++) { medya.push(...sayfa.data); if (!sayfa.paging?.next) break;
     sayfa = await get(`${hesap}/media`, { fields: 'id,caption,comments_count', limit: 100, after: sayfa.paging.cursors.after }); }
+  // ayar.ornek: eski yorumlardan örnek cevap üretir, ornek.txt'ye yazar; asla paylaşmaz
+  if (ayar.ornek && !fs.existsSync(yol('ornek.txt'))) {
+    const o = [], notlar = []; let okunan = 0;
+    for (const m of [...medya].sort((a, b) => b.comments_count - a.comments_count).slice(0, 8)) {
+      const cs = (await get(`${m.id}/comments`, { fields: 'id,text,username', limit: 50 })).data; okunan += cs.length;
+      let bu = 0;
+      for (const c of cs) {
+        if (o.length >= ayar.ornek || bu >= 3) break;
+        if (!c.text || c.username === ben || !/\?|nas[ıi]l|ne kadar|m[ıiuü]y[ıi]m|m[ıiuü]\b/i.test(c.text)) continue;
+        bu++;
+        try { o.push(`Yorum: ${c.text.replace(/@\S+/g, '@…').slice(0, 200)}\nCevap: ${(await uret(m.caption, c.text)) || '(cevap yazılmaz)'}\n`); }
+        catch (e) { notlar.push(e.message); }
+      }
+    }
+    fs.writeFileSync(yol('ornek.txt'), `Okunan yorum: ${okunan}\n${notlar.join('\n')}\n\n${o.join('\n')}`);
+  }
   const ilk = !Object.keys(durum.sayac).length;
   for (const m of medya) {
     if (ilk) { durum.sayac[m.id] = m.comments_count; continue; }   // ilk tur: sadece sayıları öğren
