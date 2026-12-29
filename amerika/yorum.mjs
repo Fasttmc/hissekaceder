@@ -60,7 +60,22 @@ async function uret(aciklama, yorum) {
   return o.cevapla === true ? temizle(o.cevap) : null;
 }
 
-let say = 0; const deneme = [];
+let say = 0, dur = false, gemHata = 0; const deneme = [];
+// true: yorumla iş bitti; false: sonra tekrar denenecek
+async function cevapla(m, c) {
+  let cevap;
+  try { cevap = await uret(m.caption, c.text); } catch (e) { console.log('✗ gemini', e.message); if (++gemHata >= 3) dur = true; return false; }
+  if (!ayar.yayinla) { deneme.push(`Yorum: ${c.text.replace(/@\S+/g, '@…').slice(0, 160)}\nCevap: ${cevap || '(cevap yazılmaz)'}\n`); if (cevap) { say++; durum.gun.say++; } return false; }
+  if (cevap) {
+    durum.cevaplanan[c.id] = 'gonderiliyor'; kaydet(); // hata olursa aynı yoruma iki kez yazma
+    try { await fetch(`${IG}/${c.id}/replies`, { method: 'POST', body: new URLSearchParams({ message: cevap, access_token: token }) }).then(j); }
+    catch (e) { console.log('✗ paylaşım', e.message); durum.cevaplanan[c.id] = 'hata'; dur = true; return true; }
+    say++; durum.gun.say++;
+  }
+  durum.cevaplanan[c.id] = cevap ? 'evet' : 'atla'; kaydet();
+  if (cevap) await bekle(20000 + Math.random() * 40000);
+  return true;
+}
 const dolu = () => say >= ayar.turBasinaCevap || durum.gun.say >= ayar.gunlukCevap;
 try {
   const ben = 'amerikadamedya';
@@ -70,46 +85,46 @@ try {
   let medya = [], sayfa = await get(`${hesap}/media`, { fields: 'id,caption,comments_count', limit: 100 });
   for (let i = 0; i < 5; i++) { medya.push(...sayfa.data); if (!sayfa.paging?.next) break;
     sayfa = await get(`${hesap}/media`, { fields: 'id,caption,comments_count', limit: 100, after: sayfa.paging.cursors.after }); }
-  // ayar.ornek: eski yorumlardan örnek cevap üretir, ornek.txt'ye yazar; asla paylaşmaz
-  if (ayar.ornek && !fs.existsSync(yol('ornek.txt'))) {
-    const o = [], notlar = []; let okunan = 0;
-    for (const m of [...medya].sort((a, b) => b.comments_count - a.comments_count).slice(0, 8)) {
-      const cs = (await get(`${m.id}/comments`, { fields: 'id,text,username', limit: 50 })).data; okunan += cs.length;
-      let bu = 0;
-      for (const c of cs) {
-        if (o.length >= ayar.ornek || bu >= 3) break;
-        if (!c.text || c.username === ben || !/\?|nas[ıi]l|ne kadar|m[ıiuü]y[ıi]m|m[ıiuü]\b|te[sş]ekk|tebrik|helal|abi/i.test(c.text)) continue;
-        bu++;
-        try { o.push(`Yorum: ${c.text.replace(/@\S+/g, '@…').slice(0, 200)}\nCevap: ${(await uret(m.caption, c.text)) || '(cevap yazılmaz)'}\n`); }
-        catch (e) { notlar.push(e.message); }
-      }
-    }
-    fs.writeFileSync(yol('ornek.txt'), `Okunan yorum: ${okunan}\n${notlar.join('\n')}\n\n${o.join('\n')}`);
-  }
   const ilk = !Object.keys(durum.sayac).length;
   for (const m of medya) {
     if (ilk) { durum.sayac[m.id] = m.comments_count; continue; }   // ilk tur: sadece sayıları öğren
-    if (durum.sayac[m.id] === m.comments_count || dolu()) continue;
+    if (durum.sayac[m.id] === m.comments_count || dolu() || dur) continue;
     let bitti = true;
     const cs = await get(`${m.id}/comments`, { fields: 'id,text,username,timestamp,replies{username}', limit: 50 });
     for (const c of cs.data) {
       if (durum.cevaplanan[c.id] || !c.text?.trim() || c.username === ben || new Date(c.timestamp) < new Date(durum.baslangic)) continue;
       if (c.replies?.data?.some((r) => r.username === ben)) continue;
-      if (dolu()) { bitti = false; break; }
-      try {
-        const cevap = await uret(m.caption, c.text);
-        if (cevap && ayar.yayinla) {
-          await fetch(`${IG}/${c.id}/replies`, { method: 'POST', body: new URLSearchParams({ message: cevap, access_token: token }) }).then(j);
-          await bekle(15000 + Math.random() * 25000);
-        }
-        durum.cevaplanan[c.id] = cevap ? 'evet' : 'atla';
-        if (cevap) { say++; durum.gun.say++; }
-        if (!ayar.yayinla) deneme.push(`Yorum: ${c.text.slice(0, 120)}\nCevap: ${cevap || '(cevap yazılmaz)'}\n`);
-      } catch (e) { bitti = false; console.log('✗ yorum', e.message); }
+      if (dolu() || dur) { bitti = false; break; }
+      if (!(await cevapla(m, c))) bitti = false;
       kaydet();
     }
     if (bitti) durum.sayac[m.id] = m.comments_count;
   }
+  // Eski yorumlar: en yeni videodan geriye, her turda az az
+  durum.eskiBitti ||= {}; durum.gun.eski ||= 0;
+  let eskiSay = 0, benimki = 0, bakilan = 0, isimsiz = 0;
+  for (const m of ilk ? [] : medya) {
+    if (durum.eskiBitti[m.id] || !m.comments_count) continue;
+    const eskiDolu = () => dur || dolu() || eskiSay >= ayar.eskiTurBasina || durum.gun.eski >= ayar.eskiGunluk;
+    if (eskiDolu()) break;
+    let bitti = true, q = { fields: 'id,text,username,timestamp,replies{username}', limit: 50 }, cs;
+    do {
+      cs = await get(`${m.id}/comments`, q);
+      for (const c of cs.data) {
+        bakilan++; if (!c.username) isimsiz++;
+        if (c.username === ben || !c.text?.trim() || durum.cevaplanan[c.id] || new Date(c.timestamp) >= new Date(durum.baslangic)) continue;
+        if (c.replies?.data?.some((r) => r.username === ben)) { benimki++; continue; }
+        if (eskiDolu()) { bitti = false; break; }
+        const once = say;
+        if (!(await cevapla(m, c))) bitti = false;
+        if (say > once) { eskiSay++; durum.gun.eski++; }
+      }
+      q = { ...q, after: cs.paging?.cursors?.after };
+    } while (bitti && cs.paging?.next && q.after);
+    if (bitti) durum.eskiBitti[m.id] = 1;
+  }
+  const ozet = `Eski: bakılan ${bakilan}, zaten cevaplı ${benimki}, isimsiz ${isimsiz}, yazılan ${eskiSay}`;
+  console.log(ozet); if (!ayar.yayinla) deneme.push(ozet + '\n');
   console.log(ilk ? `İlk kurulum: ${medya.length} gönderi kaydedildi` : `${ayar.yayinla ? 'Yayınlanan' : 'Deneme'} cevap: ${say}`);
 } catch (e) { console.log('✗ Instagram', e.message); process.exitCode = 1; }
 kaydet();

@@ -1,6 +1,7 @@
 {
   "yayinla": false,
-  "ornek": 10,
   "turBasinaCevap": 15,
-  "gunlukCevap": 100
+  "gunlukCevap": 100,
+  "eskiTurBasina": 8,
+  "eskiGunluk": 60
 }
