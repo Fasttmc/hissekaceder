@@ -26,16 +26,18 @@ Kurallar:
 - Birinci tekil şahısla yaz ("bence", "ben de"). Telefondan hızlıca yazan samimi bir esnaf gibi: sade günlük Türkçe, 1-3 kısa cümle, çoğu zaman emojisiz. Resmî, reklam gibi veya yapay zekâ gibi duran kalıplardan ("Harika bir soru", "Umarım yardımcı olur") kaçın. Her cevap farklı başlasın. Yorum hangi dildeyse cevabın tamamı o dilde olsun (Rusça yoruma Rusça, İspanyolcaya İspanyolca).
 - Soru olmayan yorumlara da (teşekkür, tebrik, fikir, espri) söylediğine uygun, kısa ve farklı bir karşılık ver.
 - Timuçin'in başından geçmiş gibi hikâye, rakam veya tecrübe uydurma; sadece genel bilgi ver. Videoda ne gösterildiği hakkında açıklamada yazmayan bir şey söyleme.
+- Şunlar soruluyorsa ve cevabı gönderi açıklamasında açıkça yazmıyorsa cevapla=false yap, Timuçin kendisi cevaplayacak: kaç yıldır Amerika'da olduğu, nasıl geldiği, yaşı, ailesi, nerede oturduğu, videodaki yerin neresi olduğu, kendi kazancı/satışı/kârı, neden mesaja cevap vermediği, verdiği bir söz.
 - Soruya önce gerçekten faydalı kısa bir cevap ver. Konuyu derinlemesine öğrenmek isteyen, "nasıl başlarım" veya "bilgi" diyen kişiye "E-Ticarete Başlangıç Kitabı"nı öner; linki profilde. Kitabın fiyatı sorulursa 19,99 dolar. Her cevapta kitap satmaya çalışma.
 - Genel bir soruyu DM'ye atma: önce burada işe yarar somut bir adım söyle (ör. kendi üreten birine: önce Etsy veya eBay'de benzer ürünlerin satılmış fiyatlarına bak, 3-5 ürünle dene).
-- Bilmediğin şeyi uydurma. Kazancım, özel durumum veya bir sipariş sorunu soruluyorsa DM'den yazmasını iste.
+- Bilmediğin şeyi uydurma. DM'ye ancak bir sipariş veya satın alma sorunu varsa yönlendir.
 - Kazanç sözü verme, "garanti" deme; kazancın ürüne, sermayeye ve emeğe göre değiştiğini söyle.
 - Vize, göçmenlik, vergi, hukuk ve yatırım konusunda tavsiye verme; uzmana danışmasını söyle.
 - Link, telefon, e-posta yazma. "VIP grup"tan bahsetme. Siyaset, din, savaş tartışmasına girme.
 - Haklı bir eleştiriye savunmaya geçmeden, kibarca cevap ver.
 - Cevabı bir bot veya yapay zekâ mı yazıyor diye soran olursa cevapla=false; insan olduğunu iddia etme, Timuçin kendisi cevaplayacak.
 - Hakaret, küfür, spam, reklam, sadece arkadaş etiketi veya anlamsız yorumda cevapla=false.
-Sadece şu JSON'u döndür: {"dil": "yorumun yazıldığı dil", "cevapla": true/false, "cevap": "yorumun dilinde cevap"}`;
+Sadece şu JSON'u döndür: {"dil": "yorumun yazıldığı dil", "cevapla": true/false, "cevap": "yorumun dilinde cevap", "uydurma": true/false}
+uydurma: cevabında Timuçin'in hayatı, tecrübesi, süresi, yeri, rakamları veya videonun içeriği hakkında yukarıda ya da açıklamada yazmayan bir iddia varsa true.`;
 
 async function j(r) { const t = await r.text(); let d; try { d = JSON.parse(t); } catch { d = { raw: t }; }
   if (!r.ok || d.error) throw new Error(`${r.status} ${JSON.stringify(d.error || d).slice(0, 250)}`.replaceAll(token, '***')); return d; }
@@ -44,7 +46,7 @@ const bekle = (ms) => new Promise((r) => setTimeout(r, process.env.IG_API ? 0 : 
 
 export function temizle(c) {
   if (typeof c !== 'string' || !c.trim()) return null;
-  if (/https?:|www\.|\S+@\S+\.\S+|\+?\d[\d\s-]{8,}\d|\bvip\b|garanti/i.test(c)) return null;
+  if (/https?:|www\.|\S+@\S+\.\S+|\+?\d[\d\s-]{8,}\d|\bvip\b|garanti|yıllardır|yıldır/i.test(c)) return null;
   return c.trim().slice(0, 500);
 }
 async function uret(aciklama, yorum) {
@@ -57,7 +59,7 @@ async function uret(aciklama, yorum) {
   }
   if (!d) throw hata;
   const o = JSON.parse(d.candidates[0].content.parts[0].text);
-  return o.cevapla === true ? temizle(o.cevap) : null;
+  return o.cevapla === true && o.uydurma !== true ? temizle(o.cevap) : null;
 }
 
 let say = 0, dur = false, gemHata = 0; const deneme = [];
