@@ -35,7 +35,7 @@ Kurallar:
 - Haklı bir eleştiriye savunmaya geçmeden, kibarca cevap ver.
 - Cevabı bir bot veya yapay zekâ mı yazıyor diye soran olursa cevapla=false; insan olduğunu iddia etme, Timuçin kendisi cevaplayacak.
 - Hakaret, küfür, spam, reklam, sadece arkadaş etiketi veya anlamsız yorumda cevapla=false.
-Sadece şu JSON'u döndür: {"cevapla": true/false, "cevap": "..."}`;
+Sadece şu JSON'u döndür: {"dil": "yorumun yazıldığı dil", "cevapla": true/false, "cevap": "yorumun dilinde cevap"}`;
 
 async function j(r) { const t = await r.text(); let d; try { d = JSON.parse(t); } catch { d = { raw: t }; }
   if (!r.ok || d.error) throw new Error(`${r.status} ${JSON.stringify(d.error || d).slice(0, 250)}`.replaceAll(token, '***')); return d; }
@@ -52,7 +52,7 @@ async function uret(aciklama, yorum) {
   for (const url of [GEM, GEM.replace('flash-latest', 'flash-lite-latest')]) {
    try { d = await j(await fetch(url, { method: 'POST', signal: AbortSignal.timeout(45000), headers: { 'Content-Type': 'application/json', 'x-goog-api-key': gemini },
     body: JSON.stringify({ systemInstruction: { parts: [{ text: KURAL }] },
-      contents: [{ parts: [{ text: `Gönderi açıklaması: ${JSON.stringify((aciklama || '').slice(0, 700))}\nYorum: ${JSON.stringify(yorum.slice(0, 800))}` }] }],
+      contents: [{ parts: [{ text: `Gönderi açıklaması: ${JSON.stringify((aciklama || '').slice(0, 700))}\nYorum: ${JSON.stringify(yorum.slice(0, 800))}\nÖnce yorumun dilini belirle; cevabı mutlaka o dilde yaz.` }] }],
       generationConfig: { responseMimeType: 'application/json', temperature: 0.9 } }) })); break; } catch (e) { hata = e; console.log('gemini', e.message); }
   }
   if (!d) throw hata;
