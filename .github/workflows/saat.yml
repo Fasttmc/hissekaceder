@@ -26,6 +26,8 @@ jobs:
               var=$(gh api "repos/$R/actions/workflows/tarama.yml/runs?created=>=${bugun}T15:30:00Z" -q '.total_count')
               if [ "$var" = "0" ]; then gh api -X POST "repos/$R/actions/workflows/tarama.yml/dispatches" -f ref=main && echo "tarama başlatıldı"; fi
             fi
+            # Amerika Medya yorum cevapları: GitHub cron'u seyrek çalıştığı için buradan
+            gh api -X POST "repos/$R/actions/workflows/amerika.yml/dispatches" -f ref=main || true
             # Hoca'nın Torunları: her turda yorum; Türkiye 19:00'dan (16:00 UTC) sonra günde 1 bölüm
             if [ $(( $(date +%s) / 1800 % 4 )) = 0 ]; then gh api -X POST "repos/$R/actions/workflows/torunlar.yml/dispatches" -f ref=main -f inputs[is]=yorum || true; fi
             if [ "$dk" -ge 960 ]; then

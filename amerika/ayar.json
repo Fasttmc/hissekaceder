@@ -1,7 +1,8 @@
 {
+  "dur": "Meta hesap onayı bekleniyor",
   "yayinla": true,
-  "turBasinaCevap": 15,
-  "gunlukCevap": 100,
-  "eskiTurBasina": 8,
-  "eskiGunluk": 60
+  "turBasinaCevap": 6,
+  "gunlukCevap": 50,
+  "eskiTurBasina": 2,
+  "eskiGunluk": 20
 }

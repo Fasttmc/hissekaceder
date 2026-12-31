@@ -13,6 +13,7 @@ const gemini = JSON.parse(ham.slice(ham.indexOf('{'), ham.lastIndexOf('}') + 1))
 if (!token || !gemini) { console.log('Anahtar yok, çalışmadı:', !token ? 'AMERIKA_TOKEN' : 'gemini'); process.exit(0); }
 
 const ayar = oku('ayar.json', {}), durum = oku('durum.json', {});
+if (ayar.dur) { console.log('Durduruldu:', ayar.dur); process.exit(0); }
 durum.baslangic ||= new Date().toISOString(); // kurulumdan önceki yorumlara dokunma
 durum.sayac ||= {}; durum.cevaplanan ||= {}; durum.gun ||= {};
 const kaydet = () => fs.writeFileSync(yol('durum.json'), JSON.stringify(durum, null, 1));
@@ -75,7 +76,7 @@ async function cevapla(m, c) {
     say++; durum.gun.say++;
   }
   durum.cevaplanan[c.id] = cevap ? 'evet' : 'atla'; kaydet();
-  if (cevap) await bekle(20000 + Math.random() * 40000);
+  if (cevap) await bekle(45000 + Math.random() * 75000);
   return true;
 }
 const dolu = () => say >= ayar.turBasinaCevap || durum.gun.say >= ayar.gunlukCevap;
