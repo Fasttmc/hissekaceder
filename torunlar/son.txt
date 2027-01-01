@@ -1,1 +1,1 @@
-2027-01-01T14:01Z yorum: ✗ Instagram 400 {"message":"API access blocked.","code":200,"type":"OAuthException","error_subcode":5258005,"fbtrace_id":"A1thPh_6cJ6xpcKpSi5isGi"} ✗ Facebook 400 {"message":"Cannot call API for app 1649057546416850 on behalf of user 122200559132931160","type":"OAuthException","code":200,"fbtrace_id":"AiENeCSMuD4d_VUE9yIzH6X"} Cevaplanan: 0 
+2027-01-01T16:02Z yukle: Yüklenecek bölüm yok. 
