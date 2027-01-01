@@ -1,7 +1,7 @@
 """Günün videosunu (site/video/gunun5.mp4) Hisse Kaç Eder YouTube kanalına Short olarak yükler.
 Gizli anahtarlar (GitHub Secrets): YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN
 """
-import json, os, sys, urllib.parse, urllib.request
+import json, os, sys, urllib.error, urllib.parse, urllib.request
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VID = os.path.join(KOK, "site", "video")
@@ -9,8 +9,11 @@ VID = os.path.join(KOK, "site", "video")
 
 def istek(url, data=None, headers=None, method=None):
     r = urllib.request.Request(url, data=data, headers=headers or {}, method=method)
-    with urllib.request.urlopen(r, timeout=300) as y:
-        return y.headers, y.read()
+    try:
+        with urllib.request.urlopen(r, timeout=300) as y:
+            return y.headers, y.read()
+    except urllib.error.HTTPError as h:  # Google'ın asıl sebebini göster (invalid_grant, uploadLimitExceeded...)
+        raise RuntimeError(f"{h.code} {' '.join(h.read().decode('utf-8', 'replace').split())[:300]}") from None
 
 
 def main():
