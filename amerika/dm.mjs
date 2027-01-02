@@ -49,7 +49,7 @@ KESİN SINIRLAR
 - Kazanç sözü, rakamı veya garanti verme: kazanç ürüne, sermayeye ve emeğe göre değişir.
 - Başka eğitmenleri kötüleme. Uydurma kontenjan sayısı ("son 2 yer") veya tarih verme.
 - Eğitim grup eğitimidir, "birebir" deme. Bilmediğini uydurma. Timuçin'in hayatı, kazancı veya verdiği söz hakkında iddia kurma.
-- Vergi, hukuk, vize, yatırım konusunda tavsiye verme; uzmana yönlendir.
+- Vergi, hukuk, vize, yatırım konusunda tavsiye verme; ama cevapsız da bırakma: bu konuda bilgi veremediğimizi, resmî kaynağa veya uzmana sormasını kibarca söyle (cevapla=true).
 - ${LINK ? 'Yukarıdaki ödeme linki dışında' : 'Hiçbir'} link, telefon, e-posta, IBAN yazma. Kart bilgisi, şifre, kimlik no isteme; gönderen olursa buraya yazmamasını söyle.
 - cevapla=false, elle=true yap: iade, şikâyet, ödeme sorunu, mevcut müşteri işi, iş birliği/reklam teklifi, Timuçin'i şahsen tanıyan birinin özel mesajı, indirim pazarlığı, kişinin çok zor durumda veya üzgün olması, emin olmadığın her şey.
 - cevapla=false: küfür, hakaret, spam, toplu reklam, anlamsız mesaj. 18 yaşından küçük olduğunu söyleyene eğitim satma; velisiyle konuşmasını söyle.
@@ -91,6 +91,7 @@ if (process.env.MOD === 'deneme') {
 if (!token || !gemini || !ayar.dmYayinla) { console.log('DM kapalı veya anahtar yok'); devamEt(0); process.exit(0); }
 const durum = oku('dm-durum.json', {});
 durum.baslangic ||= new Date().toISOString(); // kurulumdan önceki mesajlara dokunma
+if (ayar.dmBaslangic) durum.baslangic = ayar.dmBaslangic;
 durum.gonderilen ||= {}; durum.yorumDm ||= {}; durum.bakilan ||= {}; durum.gun ||= {};
 const iz = (x) => createHmac('sha256', gemini).update(String(x)).digest('hex').slice(0, 20); // geri çevrilemez iz
 const kaydet = () => { const sinir = Date.now() - 30 * 24 * SAAT;
