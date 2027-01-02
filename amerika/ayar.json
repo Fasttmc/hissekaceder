@@ -1,11 +1,11 @@
 {
   "yayinla": true,
   "turBasinaCevap": 12,
-  "gunlukCevap": 150,
+  "gunlukCevap": 400,
   "eskiTurBasina": 2,
   "eskiGunluk": 20,
   "dmYayinla": true,
-  "dmGunluk": 200,
+  "dmGunluk": 800,
   "dmDakika": 25,
   "egitimLink": "https://buy.stripe.com/00w00j1Sl4wmdR8dN9eAg06",
   "bekleyenSifirla": "2027-01-02b",

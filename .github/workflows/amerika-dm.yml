@@ -2,7 +2,7 @@ name: Amerika Medya DM cevapları
 # ~25 dk açık kalıp DM'lere 1-2 dakikada bakar, bitince kendini yeniden başlatır. Cron zincir koparsa yedek.
 on:
   schedule:
-    - cron: "17 * * * *"
+    - cron: "7,22,37,52 * * * *"
   workflow_dispatch:
 permissions: {contents: write, actions: write}
 concurrency: {group: amerika-dm, cancel-in-progress: false}
@@ -28,9 +28,9 @@ jobs:
           git add amerika/dm-durum.json
           git diff --cached --quiet && exit 0
           git commit -qm "Amerika Medya DM durumu"
-          for i in 1 2 3 4 5; do git pull --rebase -X theirs -q && git push -q && exit 0; git rebase --abort 2>/dev/null; sleep $((i*7)); done
+          for i in 1 2 3 4 5 6 7 8 9 10; do git pull --rebase -X theirs -q && git push -q && exit 0; git rebase --abort 2>/dev/null; sleep $((i*7)); done
           exit 1
       - name: Kendini yeniden başlat
-        if: success() && steps.dm.outputs.devam == '1'
+        if: always() && steps.dm.outputs.devam == '1'
         env: {GH_TOKEN: "${{ github.token }}"}
         run: gh api -X POST "repos/${{ github.repository }}/actions/workflows/amerika-dm.yml/dispatches" -f ref=main
