@@ -67,7 +67,15 @@ export function temizle(c, link = LINK) {
   if (/https?:|www\.|\b[\w-]+\.(com|net|org|me|ly)\b|\S+@\S+\.\S+|\+?\d[\d\s-]{8,}\d|\bTR\d{2}|\bvip\b|garanti(?!\s*(yok|değil|ver|ed[ei]))/i.test(k)) return null;
   return c.trim().slice(0, 900);
 }
+// Gruba ilgisini kısa yazan ve linki henüz almamış kişiye bilgi + link doğrudan gider (yapay zekâya sorulmaz)
+const GRUP_DM = [
+  `Selam! 3 haftalık eBay grubumuzda Türkiye'den Amerika'ya satışı sıfırdan, birlikte kuruyoruz. 10 kişilik, 500 dolar. Amerika'da şirket gerekmiyor, Türkiye'de vergi levhası yeterli.\n\nKatılmak istiyorsan yerini buradan ayırtabilirsin:\n${LINK}\n\nBu fiyat ilk iki grup (20 kişi) için. Ödedikten sonra dekontunu buraya at, kaydını yapalım. Vergi levhan var mı?`,
+  `Merhaba, grup şöyle: 3 hafta, 10 kişi, 500 dolar. eBay hesabını Türkiye'den birlikte açıyoruz, ürün bulmaktan satışa kadar sıfırdan öğretiyoruz. Vergi levhan varsa yeterli, Amerika'da şirket açmana gerek yok.\n\nKayıt linki:\n${LINK}\n\nGrup 10 kişi dolunca, en erken 15 gün sonra başlıyor. Ödeme yapınca dekontu buradan gönder. Aklına takılan ne var?`];
+export const grupIstiyor = (t) => { const k = t.toLocaleLowerCase('tr');
+  return k.length <= 70 && !/kitap|kitab|iade|şikayet|şikâyet|telegram|whatsapp|istemiyor|pahalı|sahte|dolandır/.test(k) && /(^|[^a-zçğıöşü])(gr[uı]+[pb]|gur[uı][pb]|bilgi|katıl|kayıt|eğitim|fiyat|ücret|kaç para|ne kadar)/.test(k); };
 async function uret(sohbet, ilkMesaj) {
+  const sonM = sohbet.at(-1)?.t || '';
+  if (LINK && grupIstiyor(sonM) && !sohbet.some((m) => m.ben && m.t.includes(LINK))) return { cevap: GRUP_DM[Math.floor(Math.random() * GRUP_DM.length)], elle: false };
   let d, hata;
   const metin = sohbet.map((m) => `${m.ben ? 'BİZ' : 'KİŞİ'}: ${JSON.stringify(m.t.slice(0, 600))}`).join('\n');
   for (const url of [GEM, GEM.replace('flash-latest', 'flash-lite-latest')]) {
@@ -84,7 +92,7 @@ async function uret(sohbet, ilkMesaj) {
 if (process.env.MOD === 'deneme') {
   const D = JSON.parse(fs.readFileSync(yol('dm-deneme.json'), 'utf8'));
   for (const s of D) { const son = s.map(([k, t]) => ({ ben: k === 'b', t }));
-    const r = await uret(son, !son.some((m) => m.ben)); console.log(`\nKİŞİ: ${son.at(-1).t}\n→ ${r.cevap || '(yazmaz' + (r.elle ? ', Timuçin cevaplayacak)' : ')')}`); await bekle(4000); }
+    let r; try { r = await uret(son, !son.some((m) => m.ben)); } catch (e) { console.log('✗', e.message); continue; } console.log(`\nKİŞİ: ${son.at(-1).t}\n→ ${r.cevap || '(yazmaz' + (r.elle ? ', Timuçin cevaplayacak)' : ')')}`); await bekle(4000); }
   process.exit(0);
 }
 
