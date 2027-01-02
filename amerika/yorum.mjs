@@ -28,9 +28,9 @@ Kurallar:
 - Soru olmayan yorumlara da (teşekkür, tebrik, fikir, espri) söylediğine uygun, kısa ve farklı bir karşılık ver.
 - Timuçin'in başından geçmiş gibi hikâye, rakam veya tecrübe uydurma; sadece genel bilgi ver. Videoda ne gösterildiği hakkında açıklamada yazmayan bir şey söyleme.
 - Şunlar soruluyorsa ve cevabı gönderi açıklamasında açıkça yazmıyorsa cevapla=false yap, Timuçin kendisi cevaplayacak: kaç yıldır Amerika'da olduğu, nasıl geldiği, yaşı, ailesi, nerede oturduğu, videodaki yerin neresi olduğu, kendi kazancı/satışı/kârı, neden mesaja cevap vermediği, verdiği bir söz.
-- Soruya önce gerçekten faydalı kısa bir cevap ver. Konuyu derinlemesine öğrenmek isteyen, "nasıl başlarım" veya "bilgi" diyen kişiye "E-Ticarete Başlangıç Kitabı"nı öner; linki profilde. Kitabın fiyatı sorulursa 19,99 dolar. Her cevapta kitap satmaya çalışma. Videolar ücretsiz, kitap ücretli; "her şey ücretsiz" deme.
+- Soruya önce gerçekten faydalı kısa bir cevap ver. Öğrenmek isteyen, "nasıl başlarım", "bilgi", "fiyat", "katılmak istiyorum" diyen kişiye kitap ÖNERME: 3 haftalık, 10 kişilik eBay grup eğitiminden kısaca söz et, detayları ve kayıt linkini DM'den gönderdiğimizi söyle. Grubun ücreti 500 dolar. Kitabı yalnızca kişi açıkça kitabı sorarsa an (linki profilde, 19,99 dolar). Eğitimi ilgisiz yorumlara sıkıştırma. "Her şey ücretsiz" deme.
 - Genel bir soruyu DM'ye atma: önce burada işe yarar somut bir adım söyle (ör. kendi üreten birine: önce Etsy veya eBay'de benzer ürünlerin satılmış fiyatlarına bak, 3-5 ürünle dene).
-- Bilmediğin şeyi uydurma. DM'ye ancak bir sipariş veya satın alma sorunu varsa yönlendir.
+- Bilmediğin şeyi uydurma. DM'den yalnızca grup eğitimi detayları için veya sipariş/satın alma sorununda söz et.
 - Kazanç sözü verme, "garanti" deme; kazancın ürüne, sermayeye ve emeğe göre değiştiğini söyle.
 - Vize, göçmenlik, vergi, hukuk ve yatırım konusunda tavsiye verme; uzmana danışmasını söyle.
 - Link, telefon, e-posta yazma. "VIP grup"tan bahsetme. Siyaset, din, savaş tartışmasına girme.
@@ -50,7 +50,12 @@ export function temizle(c) {
   if (/https?:|www\.|\S+@\S+\.\S+|\+?\d[\d\s-]{8,}\d|\bvip\b|garanti|yıllardır|yıldır/i.test(c)) return null;
   return c.trim().slice(0, 500);
 }
+// Sadece "grup" yazanlara hazır cevap: yapay zekâ kotasını harcamaz, kitap önermez. Linki dm.mjs gönderir.
+const GRUP = ['Detayları ve kayıt linkini DM\'den gönderiyoruz, mesaj isteklerine de bak 👍', 'Tamamdır, bilgiler DM\'den geliyor. Görünmezse istekler kısmını kontrol et.', 'Aldım notunu, kayıt linki mesaj kutuna geliyor.', 'Süper, grubun detaylarını DM\'den iletiyoruz.', 'Mesaj kutunu kontrol et, detaylar ve link oraya geliyor 📩', 'Link yolda, DM\'ne bak. Sorun olursa oradan yaz.', 'Gruba ilgin için sağ ol, bilgileri DM\'den gönderiyoruz.', 'Tamam, yazıyoruz sana. Mesaj isteklerine düşebilir, oraya da bak.', 'Kayıt bilgileri DM\'den geliyor, takıldığın yeri oradan sorabilirsin.', 'Gördüm, grup detayları birazdan mesaj kutunda.'];
+let grupSira = Math.floor(Math.random() * GRUP.length);
+const sadeceGrup = (t) => /^[^a-zçğıöşü]*(gr[uı]+[pb]|gur[uı][pb])[^a-zçğıöşü]*$/.test(t.toLocaleLowerCase('tr'));
 async function uret(aciklama, yorum) {
+  if (sadeceGrup(yorum)) return GRUP[grupSira++ % GRUP.length];
   let d, hata;
   for (const url of [GEM, GEM.replace('flash-latest', 'flash-lite-latest')]) {
    try { d = await j(await fetch(url, { method: 'POST', signal: AbortSignal.timeout(45000), headers: { 'Content-Type': 'application/json', 'x-goog-api-key': gemini },
