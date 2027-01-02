@@ -3,5 +3,9 @@
   "turBasinaCevap": 6,
   "gunlukCevap": 50,
   "eskiTurBasina": 2,
-  "eskiGunluk": 20
+  "eskiGunluk": 20,
+  "dmYayinla": true,
+  "dmGunluk": 60,
+  "dmDakika": 25,
+  "egitimLink": ""
 }

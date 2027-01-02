@@ -1,0 +1,36 @@
+name: Amerika Medya DM cevapları
+# ~25 dk açık kalıp DM'lere 1-2 dakikada bakar, bitince kendini yeniden başlatır. Cron zincir koparsa yedek.
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+permissions: {contents: write, actions: write}
+concurrency: {group: amerika-dm, cancel-in-progress: false}
+jobs:
+  calis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Cevapla
+        id: dm
+        env:
+          AMERIKA_TOKEN: ${{ secrets.AMERIKA_TOKEN }}
+          TORUNLAR_ANAHTAR: ${{ secrets.TORUNLAR_ANAHTAR }}
+        run: node amerika/dm.mjs
+      - name: Kaydet
+        if: always()
+        run: |
+          [ -f amerika/dm-durum.json ] || exit 0
+          git config user.name "amerika-robot"; git config user.email "robot@hissekaceder.com"
+          git add amerika/dm-durum.json
+          git diff --cached --quiet && exit 0
+          git commit -qm "Amerika Medya DM durumu"
+          for i in 1 2 3 4 5; do git pull --rebase -X theirs -q && git push -q && exit 0; git rebase --abort 2>/dev/null; sleep $((i*7)); done
+          exit 1
+      - name: Kendini yeniden başlat
+        if: success() && steps.dm.outputs.devam == '1'
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: gh api -X POST "repos/${{ github.repository }}/actions/workflows/amerika-dm.yml/dispatches" -f ref=main
