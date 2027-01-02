@@ -137,7 +137,7 @@ async function grupYazanlar(hesap) {
     } while (cs.paging?.next && q.after);
   }
 }
-let grup = 0, grupHata = 0;
+let grup = 0, grupHata = 0, gonHata = 0;
 async function tur(hesap) {
   const bugun = new Date().toISOString().slice(0, 10);
   if (durum.gun.tarih !== bugun) durum.gun = { tarih: bugun, say: 0 };
@@ -172,7 +172,12 @@ async function tur(hesap) {
         body: JSON.stringify({ recipient: { id: s.from.id }, message: { text: r.cevap } }), signal: AbortSignal.timeout(45000) }).then(j);
       if (g.message_id) durum.gonderilen[iz(g.message_id)] = Date.now();
       say++; durum.gun.say++; kaydet(); console.log('✓ cevap gönderildi');
-    } catch (e) { console.log('✗ gönderim', e.message); process.exitCode = 1; kapat = true; return; }
+      gonHata = 0;
+    } catch (e) { // tek kişideki hata botu durdurmasın; o sohbet Timuçin'e kalır
+      console.log('✗ gönderim', e.message, `(mesaj ${Math.round(yas / SAAT)} saatlik)`); elle++; bitir();
+      if (!/kod 10\//.test(e.message) && ++gonHata >= 4) { process.exitCode = 1; kapat = true; return; }
+      continue;
+    }
     await bekle(process.env.IG_API ? 0 : 15000 + Math.random() * 25000);
   }
 }
