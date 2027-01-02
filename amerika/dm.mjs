@@ -138,13 +138,13 @@ async function grupYazanlar(hesap) {
     } while (cs.paging?.next && q.after);
   }
 }
-let grup = 0, grupHata = 0, gonHata = 0, izinYok = false;
+let grup = 0, grupHata = 0, gonHata = 0;
 async function tur(hesap) {
   const bugun = new Date().toISOString().slice(0, 10);
   if (durum.gun.tarih !== bugun) durum.gun = { tarih: bugun, say: 0 };
   const ks = (await get(`${hesap}/conversations`, { platform: 'instagram', fields: 'id,updated_time', limit: 50 })).data || [];
   for (const k of ks) {
-    if (kapat || izinYok || durum.gun.say >= ayar.dmGunluk) return;
+    if (kapat || durum.gun.say >= ayar.dmGunluk) return;
     if (gorulen.get(k.id) === k.updated_time || Date.now() - new Date(k.updated_time) > 23 * SAAT) continue;
     const ms = ((await get(k.id, { fields: 'messages.limit(16){id,created_time,from,message,attachments}' })).messages?.data || []).sort((a, b) => new Date(a.created_time) - new Date(b.created_time));
     const s = ms.at(-1); if (!s) continue;
@@ -176,7 +176,6 @@ async function tur(hesap) {
       gonHata = 0;
     } catch (e) { // tek kişideki hata botu durdurmasın; o sohbet Timuçin'e kalır
       console.log('✗ gönderim', e.message, `(mesaj ${Math.round(yas / SAAT)} saatlik)`); elle++; bitir();
-      if (/kod 10\//.test(e.message) && yas < 20 * SAAT) { izinYok = true; delete durum.bakilan[iz(s.id)]; gorulen.delete(k.id); return; } // Meta izni kapalı: bu turda uğraşma, sonraki turda tekrar dene
       if (!/kod 10\//.test(e.message) && ++gonHata >= 4) { process.exitCode = 1; kapat = true; return; }
       continue;
     }
