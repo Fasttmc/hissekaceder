@@ -31,9 +31,9 @@ GRUP EĞİTİMİ (sadece bu bilgileri kullan):
 - Türkiye'de yaşayıp Amerika'ya satış yapmak isteyenler için. eBay'de satış ve dropshipping sıfırdan öğretiliyor.
 - Türkiye'de vergi levhası gerekiyor. Amerika'da şirket gerekmiyor. eBay hesabı Türkiye'den birlikte kuruluyor.
 - Görüşme veya telefon yok. Ödemeyi yapan sıraya giriyor. Grup 10 kişi dolunca, en erken 15 gün sonra başlıyor.
-- ${LINK ? `Ödeme linki: ${LINK}  (Yalnızca kişi katılmak istediğini söyleyince veya linki isteyince, aynen yaz. Linkle birlikte şunu da iste: ödemeyi yaptıktan sonra dekontun ekran görüntüsünü bu sohbete göndersin.)
+- ${LINK ? `Ödeme linki: ${LINK}  (Kişi eğitime ilgi gösterdiğinde, uygun olduğunu söylediğinde, fiyat/katılım/başlama sorduğunda veya linki istediğinde linki AYNEN yaz ve "gruba katılmak istiyorsan buradan kaydını yapabilirsin" gibi açık bir çağrıyla ver. Önce sorusunu cevapla. Link sohbette zaten verildiyse ancak kişi hazır görünürse tekrar ver. Linkle birlikte şunu da iste: ödemeyi yaptıktan sonra dekontun ekran görüntüsünü bu sohbete göndersin.)
 - Kişi ödediğini söylerse teşekkür et ve dekontun ekran görüntüsünü iste. Ödemeyi sen göremezsin: "ödemen geldi" veya "kaydın tamam" deme; kontrol edilip kaydının yapılacağını söyle.` : 'Ödeme linki sende YOK. Kişi katılmak isterse: isteğini not ettiğimizi, ödeme linkinin bu sohbetten gönderileceğini söyle.'}
-DİĞER: "E-Ticarete Başlangıç Kitabı" 19,99 dolar, linki profilde. Vergi levhası olmayana, bütçesi yetmeyene veya önce kendi öğrenmek isteyene öner.
+DİĞER: "E-Ticarete Başlangıç Kitabı" 19,99 dolar, linki profilde. Asıl hedef grup eğitimidir; kitabı yalnızca kişi kitabı sorarsa veya vergi levhası olmadığını/bütçesinin yetmediğini söylerse an.
 
 KONUŞMA ŞEKLİ
 - Sade, samimi, günlük Türkçe; "siz" diyene siz, "sen" diyene sen. 1-4 kısa cümle. En fazla bir emoji. Reklam dili yok. Kişi hangi dilde yazdıysa o dilde cevap ver.
@@ -92,6 +92,7 @@ if (!token || !gemini || !ayar.dmYayinla) { console.log('DM kapalı veya anahtar
 const durum = oku('dm-durum.json', {});
 durum.baslangic ||= new Date().toISOString(); // kurulumdan önceki mesajlara dokunma
 if (ayar.dmBaslangic) durum.baslangic = ayar.dmBaslangic;
+if (ayar.bekleyenSifirla && durum.sifirlandi !== ayar.bekleyenSifirla) { durum.bakilan = {}; durum.sifirlandi = ayar.bekleyenSifirla; }
 durum.gonderilen ||= {}; durum.yorumDm ||= {}; durum.bakilan ||= {}; durum.gun ||= {};
 const iz = (x) => createHmac('sha256', gemini).update(String(x)).digest('hex').slice(0, 20); // geri çevrilemez iz
 const kaydet = () => { const sinir = Date.now() - 30 * 24 * SAAT;
@@ -99,9 +100,9 @@ const kaydet = () => { const sinir = Date.now() - 30 * 24 * SAAT;
   fs.writeFileSync(yol('dm-durum.json'), JSON.stringify(durum, null, 1)); };
 const son = Date.now() + (ayar.dmDakika ?? 25) * 60e3;
 const GRUP = [
-  'Selam! Gönderimize "grup" yazmıştın, sana geri dönüyoruz. Türkiye\'den Amerika\'ya eBay\'de satışı sıfırdan öğrettiğimiz 3 haftalık bir grup açıyoruz. 10 kişilik, kişi başı 500 dolar. Amerika\'da şirket gerekmiyor, hesabını birlikte kuruyoruz. Türkiye\'de vergi levhan var mı?',
-  'Merhaba, "grup" yorumun için teşekkürler. Grubumuz 10 kişilik ve 3 hafta sürüyor: eBay\'de Türkiye\'den Amerika\'ya satışı baştan sona öğretiyoruz. Ücreti 500 dolar, Amerika\'da şirket açman gerekmiyor. Türkiye\'de vergi levhan var mı, yoksa yeni mi başlıyorsun?',
-  'Selamlar, gruba ilgi gösterdiğin için yazıyoruz. 3 haftada eBay üzerinden Amerika\'ya satış yapmayı sıfırdan öğretiyoruz, hesabını da Türkiye\'den birlikte kuruyoruz. Grup 10 kişi, ücreti 500 dolar. Başlamak için Türkiye\'de vergi levhası gerekiyor, sende var mı?'];
+  `Selam! Yorumun için yazıyoruz. Türkiye'den Amerika'ya eBay'de satışı sıfırdan öğrettiğimiz 3 haftalık grup açılıyor: 10 kişilik, 500 dolar. Amerika'da şirket gerekmiyor, hesabını birlikte kuruyoruz; Türkiye'de vergi levhası yeterli.\n\nKatılmak istiyorsan yerini buradan ayırtabilirsin:\n${LINK}\n\nBu fiyat ilk iki grup (20 kişi) için. Ödedikten sonra dekontunu buraya at, kaydını yapalım. Vergi levhan var mı?`,
+  `Merhaba, gruba ilgi gösterdiğin için yazıyoruz. 3 haftada eBay üzerinden Amerika'ya satışı baştan sona birlikte kuruyoruz. Grup 10 kişi, ücreti 500 dolar. Türkiye'de vergi levhan varsa yeterli, Amerika'da şirket açmana gerek yok.\n\nGruba katılmak istiyorsan linkten kaydını yapabilirsin:\n${LINK}\n\n500 dolar ilk 20 kişi için geçerli, sonra artacak. Ödeme yapınca dekontu buradan gönder. Aklına takılan ne var?`,
+  `Selamlar, yorumuna dönüyoruz. Amerika'ya eBay'den satış yapmak istiyorsan 3 haftalık grubumuz tam bunun için: sıfırdan başlıyoruz, hesabını Türkiye'den birlikte açıyoruz. 10 kişi, 500 dolar, vergi levhası yeterli.\n\nYerini almak için link:\n${LINK}\n\nSıra ödeme yapana göre, grup 10 kişi dolunca başlıyor. Ödedikten sonra dekontunu buraya gönder. Sen şu an satış yapıyor musun, yeni mi başlayacaksın?`];
 const gorulen = new Map(); let sonYorum = 0; let say = 0, elle = 0, hata = 0, kapat = false;
 
 // Son gönderilere "grup" yazanlara bir kez DM (Meta: yorumdan sonra 7 gün içinde, yorum başına tek mesaj)
@@ -115,9 +116,9 @@ async function grupYazanlar(hesap) {
     do { cs = await get(`${m.id}/comments`, q);
       for (const c of cs.data || []) {
         const t = (c.text || '').toLocaleLowerCase('tr'), kisi = c.from?.id;
-        if (!kisi || c.username === BEN || t.length > 80 || !/(^|[^a-zçğıöşü])(gr[uı]+[pb]|gur[uı][pb])/.test(t) || /sahte|dolandır|keriz|yalan|istemiyor/.test(t)) continue;
+        if (!kisi || c.username === BEN || t.length > 140 || !/(^|[^a-zçğıöşü])(gr[uı]+[pb]|gur[uı][pb]|bilgi|katıl|nasıl(?!sın)|fiyat|ücret|ne kadar|kaç para|link|eğitim|kayıt|istiyorum|ilgileniyorum|detay)/.test(t) || /sahte|dolandır|keriz|yalan|istemiyor/.test(t)) continue;
         if (new Date(c.timestamp) < hafta || durum.yorumDm[iz(kisi)]) continue;
-        if (tane >= 4 || durum.gun.say >= ayar.dmGunluk) return; // az az gönder
+        if (tane >= 6 || durum.gun.say >= ayar.dmGunluk) return; // az az gönder
         // Yorumdan sonra zaten yazıştıysak tekrar yazma
         konusma ??= new Map(((await get(`${hesap}/conversations`, { platform: 'instagram', fields: 'id,participants', limit: 100 })).data || []).flatMap((k) => (k.participants?.data || []).map((p) => [p.id, k.id])));
         if (konusma.has(kisi)) {
@@ -137,13 +138,13 @@ async function grupYazanlar(hesap) {
     } while (cs.paging?.next && q.after);
   }
 }
-let grup = 0, grupHata = 0, gonHata = 0;
+let grup = 0, grupHata = 0, gonHata = 0, izinYok = false;
 async function tur(hesap) {
   const bugun = new Date().toISOString().slice(0, 10);
   if (durum.gun.tarih !== bugun) durum.gun = { tarih: bugun, say: 0 };
   const ks = (await get(`${hesap}/conversations`, { platform: 'instagram', fields: 'id,updated_time', limit: 50 })).data || [];
   for (const k of ks) {
-    if (kapat || durum.gun.say >= ayar.dmGunluk) return;
+    if (kapat || izinYok || durum.gun.say >= ayar.dmGunluk) return;
     if (gorulen.get(k.id) === k.updated_time || Date.now() - new Date(k.updated_time) > 23 * SAAT) continue;
     const ms = ((await get(k.id, { fields: 'messages.limit(16){id,created_time,from,message,attachments}' })).messages?.data || []).sort((a, b) => new Date(a.created_time) - new Date(b.created_time));
     const s = ms.at(-1); if (!s) continue;
@@ -175,6 +176,7 @@ async function tur(hesap) {
       gonHata = 0;
     } catch (e) { // tek kişideki hata botu durdurmasın; o sohbet Timuçin'e kalır
       console.log('✗ gönderim', e.message, `(mesaj ${Math.round(yas / SAAT)} saatlik)`); elle++; bitir();
+      if (/kod 10\//.test(e.message) && yas < 20 * SAAT) { izinYok = true; delete durum.bakilan[iz(s.id)]; gorulen.delete(k.id); return; } // Meta izni kapalı: bu turda uğraşma, sonraki turda tekrar dene
       if (!/kod 10\//.test(e.message) && ++gonHata >= 4) { process.exitCode = 1; kapat = true; return; }
       continue;
     }
